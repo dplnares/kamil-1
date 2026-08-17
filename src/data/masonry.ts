@@ -1,0 +1,236 @@
+export type MasonryType = 'attraction' | 'restaurant' | 'hotel' | 'business' | 'curiosity';
+
+export type MasonrySize = 'tall' | 'medium' | 'short';
+
+export interface MasonryItem {
+	id: string;
+	title: string;
+	summary: string;
+	type: MasonryType;
+	size: MasonrySize;
+	image: string;
+	location?: string;
+	rating?: number;
+	meta?: string;
+	href: string;
+}
+
+export const masonryFilters = [
+	{ id: 'all', label: 'Todo' },
+	{ id: 'attraction', label: 'Atracciones' },
+	{ id: 'restaurant', label: 'Restaurantes' },
+	{ id: 'hotel', label: 'Hoteles' },
+	{ id: 'business', label: 'Negocios' },
+	{ id: 'curiosity', label: 'Curiosidades' },
+] as const;
+
+export const masonryTypeLabels: Record<MasonryType, string> = {
+	attraction: 'Atracción turística',
+	restaurant: 'Restaurante',
+	hotel: 'Hotel',
+	business: 'Negocio',
+	curiosity: 'Curiosidad',
+};
+
+export const masonryTypeColors: Record<MasonryType, string> = {
+	attraction: '#1565c0',
+	restaurant: '#e53935',
+	hotel: '#7b1fa2',
+	business: '#4527a0',
+	curiosity: '#f57c00',
+};
+
+export const masonryItems: MasonryItem[] = [
+	{
+		id: 'm1',
+		title: 'Cañón del Colca',
+		summary: 'El segundo cañón más profundo del mundo. Cóndores, aguas termales y pueblos andinos a 4 horas de Arequipa.',
+		type: 'attraction',
+		size: 'tall',
+		image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=900&fit=crop',
+		location: 'Chivay',
+		rating: 4.9,
+		href: '/articulo/colca-experiencias',
+	},
+	{
+		id: 'm2',
+		title: 'Zig Zag Restaurant',
+		summary: 'Alta cocina arequipeña con alpaca, rocoto y quinua. Referente gastronómico desde 2002.',
+		type: 'restaurant',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=500&fit=crop',
+		location: 'Calle Zela 210',
+		rating: 4.9,
+		href: '/articulo/nueva-ola-gastronomica',
+	},
+	{
+		id: 'm3',
+		title: 'Santa Catalina',
+		summary: 'Monasterio del siglo XVI, ciudad dentro de la ciudad. Laberinto de callejuelas coloridas y patios coloniales.',
+		type: 'attraction',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600&h=500&fit=crop',
+		location: 'Centro Histórico',
+		rating: 4.9,
+		href: '/articulo/miradores-arequipa',
+	},
+	{
+		id: 'm4',
+		title: 'La leyenda de Juanita',
+		summary: 'La momia inca más famosa del mundo fue hallada en el Ampato. Hoy descansa en el Museo Santuarios Andinos.',
+		type: 'curiosity',
+		size: 'short',
+		image: 'https://images.unsplash.com/photo-1569163139394-de446e577f29?w=600&h=400&fit=crop',
+		meta: 'Arqueología · 1995',
+		href: '/articulo/colca-experiencias',
+	},
+	{
+		id: 'm5',
+		title: 'Cirqa Relais & Châteaux',
+		summary: 'Boutique hotel de 5 estrellas con rooftop, spa y vistas directas a los tres volcanes.',
+		type: 'hotel',
+		size: 'tall',
+		image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&h=900&fit=crop',
+		location: 'Centro Histórico',
+		rating: 4.9,
+		href: '#negocios',
+	},
+	{
+		id: 'm6',
+		title: 'Mirador de Yanahuara',
+		summary: 'Arcos de sillar con el Misti de fondo. El amanecer aquí es un ritual para locales y visitantes.',
+		type: 'attraction',
+		size: 'short',
+		image: 'https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=600&h=400&fit=crop',
+		location: 'Yanahuara',
+		rating: 4.9,
+		href: '/articulo/miradores-arequipa',
+	},
+	{
+		id: 'm7',
+		title: 'Volcano Adventures',
+		summary: 'Expediciones guiadas al Misti, Chachani y Colca con guías certificados y logística completa.',
+		type: 'business',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&h=500&fit=crop',
+		location: 'Arequipa',
+		rating: 4.9,
+		href: '#negocios',
+	},
+	{
+		id: 'm8',
+		title: 'La Nueva Palomino',
+		summary: 'Picantería emblemática desde 1958. Rocoto relleno, chupe y chicha en el corazón de Yanahuara.',
+		type: 'restaurant',
+		size: 'short',
+		image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400&fit=crop',
+		location: 'Yanahuara',
+		rating: 4.8,
+		href: '#negocios',
+	},
+	{
+		id: 'm9',
+		title: '¿Por qué Ciudad Blanca?',
+		summary: 'El sillar volcánico le da a Arequipa su tono único. Una piedra nacida del fuego de los volcanes.',
+		type: 'curiosity',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&h=500&fit=crop',
+		meta: 'Arquitectura · Sillar',
+		href: '/articulo/miradores-arequipa',
+	},
+	{
+		id: 'm10',
+		title: 'Hotel Libertador',
+		summary: 'Lujo colonial frente a la Plaza de Armas. Historia y confort con vista a la catedral.',
+		type: 'hotel',
+		size: 'short',
+		image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop',
+		location: 'Plaza de Armas',
+		rating: 4.8,
+		href: '#negocios',
+	},
+	{
+		id: 'm11',
+		title: 'Ruta del Sillar',
+		summary: 'Canteras volcánicas activas donde se extrae la piedra que construyó toda la ciudad.',
+		type: 'attraction',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600&h=500&fit=crop',
+		location: 'Cerro Colorado',
+		rating: 4.8,
+		href: '/articulo/miradores-arequipa',
+	},
+	{
+		id: 'm12',
+		title: 'Alpaca Boutique AQP',
+		summary: 'Textiles de lujo hechos a mano con fibra de alpaca baby. Exportan al mundo desde el altiplano.',
+		type: 'business',
+		size: 'short',
+		image: 'https://images.unsplash.com/photo-1558171813-1c088753a386?w=600&h=400&fit=crop',
+		location: 'Centro Histórico',
+		href: '#negocios',
+	},
+	{
+		id: 'm13',
+		title: 'Volcán Misti',
+		summary: '5,822 m de altura. El guardián silencioso que vigila Arequipa desde hace millones de años.',
+		type: 'attraction',
+		size: 'tall',
+		image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&h=900&fit=crop',
+		location: 'Cordillera de los Andes',
+		rating: 4.9,
+		href: '/articulo/miradores-arequipa',
+	},
+	{
+		id: 'm14',
+		title: 'Túneles coloniales',
+		summary: 'Bajo el centro histórico corren galerías del siglo XVII que conectaban conventos y casonas.',
+		type: 'curiosity',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600&h=500&fit=crop',
+		meta: 'Historia · Siglo XVII',
+		href: '/articulo/miradores-arequipa',
+	},
+	{
+		id: 'm15',
+		title: 'Chicha por Gastón Acurio',
+		summary: 'Cocina de autor en el barrio bohemio de San Lázaro. Tradición arequipeña con técnica de vanguardia.',
+		type: 'restaurant',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600&h=500&fit=crop',
+		location: 'San Lázaro',
+		rating: 4.7,
+		href: '/articulo/nueva-ola-gastronomica',
+	},
+	{
+		id: 'm16',
+		title: 'Arequipa Real Estate',
+		summary: 'Inversión inmobiliaria premium con proyectos que miran directamente a los volcanes.',
+		type: 'business',
+		size: 'short',
+		image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&h=400&fit=crop',
+		location: 'Arequipa',
+		href: '#negocios',
+	},
+	{
+		id: 'm17',
+		title: 'Casa Andina Premium',
+		summary: 'Confort moderno con vistas a los volcanes en el exclusivo barrio de Selva Alegre.',
+		type: 'hotel',
+		size: 'medium',
+		image: 'https://images.unsplash.com/photo-1618773928123-c223b93f766b?w=600&h=500&fit=crop',
+		location: 'Selva Alegre',
+		rating: 4.6,
+		href: '#negocios',
+	},
+	{
+		id: 'm18',
+		title: 'El origen del rocoto',
+		summary: 'Arequipa es la capital mundial del rocoto. Este ají crece mejor a más de 2,000 m de altitud.',
+		type: 'curiosity',
+		size: 'short',
+		image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&h=400&fit=crop',
+		meta: 'Gastronomía · Tradición',
+		href: '/articulo/nueva-ola-gastronomica',
+	},
+];

@@ -1,0 +1,453 @@
+---
+interface Magazine {
+	id: string;
+	title: string;
+	cover: string;
+	issue: string;
+	description: string;
+	publishedAt: string;
+	href?: string;
+}
+
+interface Props {
+	title: string;
+	magazines: Magazine[];
+	id?: string;
+}
+
+const { title, magazines, id } = Astro.props;
+const rowId = id ?? `row-${title.toLowerCase().replace(/\s+/g, '-')}`;
+---
+
+<section class="magazine-row" id={id} aria-label={title} data-row={rowId}>
+	<div class="magazine-row__header container">
+		<div class="section-label">
+			<h2>{title}</h2>
+			<a href="#">Ver todo</a>
+		</div>
+	</div>
+
+	<div class="magazine-row__viewport">
+		<button
+			class="magazine-row__arrow magazine-row__arrow--prev"
+			type="button"
+			aria-label={`Anterior en ${title}`}
+			data-direction="prev"
+			disabled
+		>
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+				<path d="m15 18-6-6 6-6" />
+			</svg>
+		</button>
+
+		<div class="magazine-row__track" role="list" aria-label={title} tabindex="0">
+			{magazines.map((mag) => (
+				<article class="magazine-row__card" role="listitem" data-card>
+					<a href={mag.href ?? '#'} class="magazine-row__surface">
+						<div class="magazine-row__poster">
+							<img src={mag.cover} alt={`Portada: ${mag.title}`} loading="lazy" draggable="false" />
+						</div>
+
+						<div class="magazine-row__detail">
+							<h3 class="magazine-row__title">{mag.title}</h3>
+							<p class="magazine-row__desc">{mag.description}</p>
+							<div class="magazine-row__meta">
+								<span class="magazine-row__issue">{mag.issue}</span>
+								<span class="magazine-row__date">{mag.publishedAt}</span>
+							</div>
+							<div class="magazine-row__actions">
+								<button class="magazine-row__btn magazine-row__btn--primary" type="button" tabindex="-1">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d="M8 5v14l11-7z" />
+									</svg>
+									Leer
+								</button>
+								<button class="magazine-row__btn magazine-row__btn--icon" type="button" aria-label="Guardar" tabindex="-1">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+										<path d="M12 5v14M5 12h14" />
+									</svg>
+								</button>
+								<button class="magazine-row__btn magazine-row__btn--icon" type="button" aria-label="Más info" tabindex="-1">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+										<path d="m9 18 6-6-6-6" />
+									</svg>
+								</button>
+							</div>
+						</div>
+					</a>
+				</article>
+			))}
+		</div>
+
+		<button
+			class="magazine-row__arrow magazine-row__arrow--next"
+			type="button"
+			aria-label={`Siguiente en ${title}`}
+			data-direction="next"
+		>
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+				<path d="m9 18 6-6-6-6" />
+			</svg>
+		</button>
+	</div>
+</section>
+
+<script>
+	function initMagazineRows() {
+		document.querySelectorAll<HTMLElement>('.magazine-row').forEach((row) => {
+			const track = row.querySelector<HTMLElement>('.magazine-row__track');
+			const prevBtn = row.querySelector<HTMLButtonElement>('.magazine-row__arrow--prev');
+			const nextBtn = row.querySelector<HTMLButtonElement>('.magazine-row__arrow--next');
+			const cards = row.querySelectorAll<HTMLElement>('[data-card]');
+
+			if (!track || !prevBtn || !nextBtn) return;
+
+			const scrollAmount = () => track.clientWidth * 0.75;
+
+			function updateArrows() {
+				const { scrollLeft, scrollWidth, clientWidth } = track!;
+				prevBtn!.disabled = scrollLeft <= 4;
+				nextBtn!.disabled = scrollLeft + clientWidth >= scrollWidth - 4;
+			}
+
+			prevBtn.addEventListener('click', () => {
+				track!.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
+			});
+			nextBtn.addEventListener('click', () => {
+				track!.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
+			});
+			track.addEventListener('scroll', updateArrows, { passive: true });
+
+			track.addEventListener(
+				'wheel',
+				(e) => {
+					if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+						e.preventDefault();
+						track!.scrollBy({ left: e.deltaY, behavior: 'auto' });
+					}
+				},
+				{ passive: false }
+			);
+
+			cards.forEach((card) => {
+				card.addEventListener('mouseenter', () => {
+					card.classList.add('magazine-row__card--hovered');
+
+					requestAnimationFrame(() => {
+						const rect = card.getBoundingClientRect();
+						const viewport = row.querySelector('.magazine-row__viewport');
+						const vpRect = viewport?.getBoundingClientRect();
+						if (!vpRect) return;
+
+						card.classList.remove('magazine-row__card--align-left', 'magazine-row__card--align-right');
+
+						const expandedRight = rect.right + 80;
+						const expandedLeft = rect.left - 40;
+
+						if (expandedRight > vpRect.right - 8) {
+							card.classList.add('magazine-row__card--align-right');
+						} else if (expandedLeft < vpRect.left + 8) {
+							card.classList.add('magazine-row__card--align-left');
+						}
+					});
+				});
+
+				card.addEventListener('mouseleave', () => {
+					card.classList.remove(
+						'magazine-row__card--hovered',
+						'magazine-row__card--align-left',
+						'magazine-row__card--align-right'
+					);
+				});
+			});
+
+			row.addEventListener('mouseenter', () => row.classList.add('magazine-row--active'));
+			row.addEventListener('mouseleave', () => {
+				row.classList.remove('magazine-row--active');
+				cards.forEach((c) =>
+					c.classList.remove(
+						'magazine-row__card--hovered',
+						'magazine-row__card--align-left',
+						'magazine-row__card--align-right'
+					)
+				);
+			});
+
+			updateArrows();
+			window.addEventListener('resize', updateArrows, { passive: true });
+		});
+	}
+
+	initMagazineRows();
+	document.addEventListener('astro:page-load', initMagazineRows);
+</script>
+
+<style>
+	.magazine-row {
+		position: relative;
+		padding-block: 1.5rem 2rem;
+	}
+
+	.magazine-row__header {
+		margin-bottom: 0.75rem;
+	}
+
+	.magazine-row__viewport {
+		position: relative;
+	}
+
+	/* ── Scroll track ── */
+	.magazine-row__track {
+		display: flex;
+		gap: 0.5rem;
+		overflow-x: auto;
+		overflow-y: visible;
+		scroll-behavior: smooth;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+		padding: 2.5rem max(1rem, calc((100% - var(--max-width)) / 2 + 1rem)) 3rem;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.magazine-row__track::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* ── Card ── */
+	.magazine-row__card {
+		position: relative;
+		flex: 0 0 clamp(150px, 14vw, 190px);
+		scroll-snap-align: start;
+		z-index: 1;
+	}
+
+	.magazine-row__card--hovered {
+		z-index: 20;
+	}
+
+	.magazine-row__surface {
+		display: block;
+		text-decoration: none;
+		color: inherit;
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+		background: var(--kamil-gray-900);
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		transition:
+			transform 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+			box-shadow 0.38s ease,
+			width 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		will-change: transform;
+	}
+
+	.magazine-row__card--hovered .magazine-row__surface {
+		transform: scale(1.12) translateY(-18px);
+		box-shadow: 0 22px 50px rgba(0, 0, 0, 0.3);
+		border-radius: var(--radius-md);
+	}
+
+	.magazine-row__card--align-right.magazine-row__card--hovered .magazine-row__surface {
+		transform-origin: right center;
+	}
+
+	.magazine-row__card--align-left.magazine-row__card--hovered .magazine-row__surface {
+		transform-origin: left center;
+	}
+
+	/* ── Poster ── */
+	.magazine-row__poster {
+		aspect-ratio: 3 / 4;
+		overflow: hidden;
+		background: var(--kamil-gray-100);
+	}
+
+	.magazine-row__poster img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.45s ease;
+	}
+
+	.magazine-row__card--hovered .magazine-row__poster img {
+		transform: scale(1.04);
+	}
+
+	/* ── Expand detail panel ── */
+	.magazine-row__detail {
+		max-height: 0;
+		opacity: 0;
+		overflow: hidden;
+		padding: 0 1rem;
+		transition:
+			max-height 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+			opacity 0.3s ease 0.08s,
+			padding 0.38s ease;
+	}
+
+	.magazine-row__card--hovered .magazine-row__detail {
+		max-height: 220px;
+		opacity: 1;
+		padding: 0.875rem 1rem 1rem;
+	}
+
+	.magazine-row__title {
+		margin: 0 0 0.4rem;
+		font-family: var(--font-display);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		color: var(--kamil-white);
+		line-height: 1.25;
+		letter-spacing: -0.02em;
+	}
+
+	.magazine-row__desc {
+		margin: 0 0 0.625rem;
+		font-size: 0.75rem;
+		line-height: 1.5;
+		color: rgba(255, 255, 255, 0.65);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.magazine-row__meta {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
+		font-size: 0.6875rem;
+	}
+
+	.magazine-row__issue {
+		padding: 0.15rem 0.45rem;
+		background: rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		font-weight: 600;
+		color: var(--kamil-white);
+	}
+
+	.magazine-row__date {
+		color: rgba(255, 255, 255, 0.45);
+		font-weight: 500;
+	}
+
+	.magazine-row__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.magazine-row__btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.3rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		transition: background 0.2s, transform 0.2s;
+	}
+
+	.magazine-row__btn:hover {
+		transform: scale(1.06);
+	}
+
+	.magazine-row__btn--primary {
+		padding: 0.4rem 0.875rem;
+		border-radius: 999px;
+		background: var(--kamil-white);
+		color: var(--kamil-gray-900);
+	}
+
+	.magazine-row__btn--primary:hover {
+		background: var(--kamil-blue-50);
+	}
+
+	.magazine-row__btn--icon {
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.15);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		color: var(--kamil-white);
+	}
+
+	.magazine-row__btn--icon:hover {
+		background: rgba(255, 255, 255, 0.28);
+	}
+
+	/* ── Navigation arrows ── */
+	.magazine-row__arrow {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-55%);
+		z-index: 15;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 88px;
+		background: rgba(255, 255, 255, 0.95);
+		color: var(--kamil-gray-900);
+		border: 1px solid var(--kamil-gray-200);
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.3s ease, background 0.2s, transform 0.2s;
+	}
+
+	.magazine-row--active .magazine-row__arrow {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.magazine-row__arrow:hover:not(:disabled) {
+		background: var(--kamil-white);
+		transform: translateY(-55%) scale(1.04);
+	}
+
+	.magazine-row__arrow:disabled {
+		opacity: 0 !important;
+		pointer-events: none;
+	}
+
+	.magazine-row__arrow--prev {
+		left: 0;
+		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+	}
+
+	.magazine-row__arrow--next {
+		right: 0;
+		border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+	}
+
+	/* ── Mobile ── */
+	@media (hover: none) {
+		.magazine-row__card--hovered .magazine-row__surface {
+			transform: none;
+		}
+
+		.magazine-row__detail {
+			max-height: none;
+			opacity: 1;
+			padding: 0.625rem 0.75rem 0.75rem;
+		}
+
+		.magazine-row__arrow {
+			width: 36px;
+			height: 64px;
+			opacity: 1;
+			pointer-events: auto;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.magazine-row__card {
+			flex: 0 0 130px;
+		}
+
+		.magazine-row__track {
+			padding-block: 1.5rem 2rem;
+		}
+	}
+</style>

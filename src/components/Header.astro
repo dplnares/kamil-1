@@ -1,0 +1,316 @@
+---
+interface Props {
+	overHero?: boolean;
+}
+
+const { overHero = false } = Astro.props;
+
+const navLinks = [
+	{ href: '#revistas', label: 'Revistas' },
+	{ href: '#articulos', label: 'Artículos' },
+	{ href: '#lugares', label: 'Lugares' },
+	{ href: '#negocios', label: 'Negocios' },
+];
+---
+
+<header class:list={['header', { 'header--over-hero': overHero }]}>
+	<div class="header__inner container">
+		<a href="/" class="header__logo" aria-label="Kamil — Inicio">
+			<span class="header__logo-mark">K</span>
+			<span class="header__logo-text">amil</span>
+		</a>
+
+		<nav class="header__nav" aria-label="Navegación principal">
+			{navLinks.map((link) => (
+				<a href={link.href} class="header__nav-link">{link.label}</a>
+			))}
+		</nav>
+
+		<div class="header__actions">
+			<button class="header__search" type="button" aria-label="Buscar revistas">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+					<circle cx="11" cy="11" r="8" />
+					<path d="m21 21-4.3-4.3" />
+				</svg>
+				<span class="header__search-text">Buscar revistas...</span>
+			</button>
+
+			<button class="header__icon-btn" type="button" aria-label="Favoritos">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+					<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+				</svg>
+			</button>
+
+			<button class="header__avatar" type="button" aria-label="Mi cuenta">
+				<span>DV</span>
+			</button>
+
+			<button class="header__menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" id="menu-toggle">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+					<path d="M4 6h16M4 12h16M4 18h16" />
+				</svg>
+			</button>
+		</div>
+	</div>
+
+	<nav class="header__mobile-nav" id="mobile-nav" aria-label="Menú móvil" hidden>
+		{navLinks.map((link) => (
+			<a href={link.href} class="header__mobile-link">{link.label}</a>
+		))}
+	</nav>
+</header>
+
+<script>
+	const toggle = document.getElementById('menu-toggle');
+	const mobileNav = document.getElementById('mobile-nav');
+
+	toggle?.addEventListener('click', () => {
+		const isOpen = mobileNav?.hasAttribute('hidden') === false;
+		if (isOpen) {
+			mobileNav?.setAttribute('hidden', '');
+			toggle?.setAttribute('aria-expanded', 'false');
+		} else {
+			mobileNav?.removeAttribute('hidden');
+			toggle?.setAttribute('aria-expanded', 'true');
+		}
+	});
+</script>
+
+<style>
+	.header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		height: var(--header-height);
+		background: rgba(255, 255, 255, 0.92);
+		backdrop-filter: blur(16px);
+		border-bottom: 1px solid var(--kamil-gray-200);
+		transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+	}
+
+	.header--over-hero {
+		background: rgba(0, 0, 0, 0.15);
+		backdrop-filter: blur(20px);
+		border-bottom-color: rgba(255, 255, 255, 0.08);
+	}
+
+	.header--over-hero .header__logo-mark {
+		background: rgba(255, 255, 255, 0.15);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+	}
+
+	.header--over-hero .header__logo-text {
+		color: var(--kamil-white);
+	}
+
+	.header--over-hero .header__nav-link {
+		color: rgba(255, 255, 255, 0.75);
+	}
+
+	.header--over-hero .header__nav-link:hover {
+		color: var(--kamil-white);
+		background: rgba(255, 255, 255, 0.1);
+	}
+
+	.header--over-hero .header__search {
+		background: rgba(255, 255, 255, 0.1);
+		color: rgba(255, 255, 255, 0.5);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+	}
+
+	.header--over-hero .header__search:hover {
+		background: rgba(255, 255, 255, 0.18);
+	}
+
+	.header--over-hero .header__icon-btn {
+		color: rgba(255, 255, 255, 0.75);
+	}
+
+	.header--over-hero .header__icon-btn:hover {
+		background: rgba(255, 255, 255, 0.1);
+		color: var(--kamil-white);
+	}
+
+	.header--over-hero .header__avatar {
+		background: rgba(255, 255, 255, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.25);
+	}
+
+	.header--over-hero .header__menu-btn {
+		color: var(--kamil-white);
+	}
+
+	.header__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 100%;
+		gap: 1.5rem;
+	}
+
+	.header__logo {
+		display: flex;
+		align-items: center;
+		gap: 0.15rem;
+		text-decoration: none;
+		flex-shrink: 0;
+	}
+
+	.header__logo-mark {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		background: var(--kamil-blue-700);
+		color: var(--kamil-white);
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 800;
+		border-radius: var(--radius-sm);
+	}
+
+	.header__logo-text {
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: var(--kamil-blue-900);
+		letter-spacing: -0.03em;
+	}
+
+	.header__nav {
+		display: none;
+		gap: 0.25rem;
+	}
+
+	@media (min-width: 900px) {
+		.header__nav {
+			display: flex;
+		}
+	}
+
+	.header__nav-link {
+		padding: 0.5rem 1rem;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--kamil-gray-600);
+		text-decoration: none;
+		border-radius: var(--radius-sm);
+		transition: color 0.2s, background 0.2s;
+	}
+
+	.header__nav-link:hover {
+		color: var(--kamil-blue-700);
+		background: var(--kamil-blue-50);
+	}
+
+	.header__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.header__search {
+		display: none;
+		align-items: center;
+		gap: 0.625rem;
+		padding: 0.5rem 1rem;
+		background: var(--kamil-gray-100);
+		border-radius: 999px;
+		color: var(--kamil-gray-400);
+		font-size: 0.875rem;
+		transition: background 0.2s;
+	}
+
+	@media (min-width: 768px) {
+		.header__search {
+			display: flex;
+		}
+	}
+
+	.header__search:hover {
+		background: var(--kamil-gray-200);
+	}
+
+	.header__search-text {
+		white-space: nowrap;
+	}
+
+	.header__icon-btn {
+		display: none;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		color: var(--kamil-gray-600);
+		transition: background 0.2s, color 0.2s;
+	}
+
+	@media (min-width: 768px) {
+		.header__icon-btn {
+			display: flex;
+		}
+	}
+
+	.header__icon-btn:hover {
+		background: var(--kamil-blue-50);
+		color: var(--kamil-blue-700);
+	}
+
+	.header__avatar {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: var(--kamil-blue-700);
+		color: var(--kamil-white);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+	}
+
+	.header__menu-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		color: var(--kamil-gray-800);
+	}
+
+	@media (min-width: 900px) {
+		.header__menu-btn {
+			display: none;
+		}
+	}
+
+	.header__mobile-nav {
+		display: flex;
+		flex-direction: column;
+		padding: 1rem;
+		background: var(--kamil-white);
+		border-bottom: 1px solid var(--kamil-gray-200);
+	}
+
+	.header__mobile-nav[hidden] {
+		display: none;
+	}
+
+	.header__mobile-link {
+		padding: 0.875rem 1rem;
+		font-weight: 500;
+		color: var(--kamil-gray-800);
+		text-decoration: none;
+		border-radius: var(--radius-sm);
+	}
+
+	.header__mobile-link:hover {
+		background: var(--kamil-blue-50);
+		color: var(--kamil-blue-700);
+	}
+</style>

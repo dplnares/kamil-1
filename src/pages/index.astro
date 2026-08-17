@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import HeroCarousel from '../components/HeroCarousel.astro';
+import DiscoverySection from '../components/DiscoverySection.astro';
+import MagazineRow from '../components/MagazineRow.astro';
+import TourismMap from '../components/TourismMap.astro';
+import MasonryGrid from '../components/MasonryGrid.astro';
+import AdvertiserSpotlight from '../components/AdvertiserSpotlight.astro';
+import BusinessProfile from '../components/BusinessProfile.astro';
+import FeaturesBar from '../components/FeaturesBar.astro';
+import Footer from '../components/Footer.astro';
+import {
+	rutasMagazines,
+	variedadesMagazines,
+	masLeidasMagazines,
+	recomendadasMagazines,
+} from '../data/home';
+---
+
+<Layout>
+	<Header overHero />
+	<main>
+		<HeroCarousel />
+		<DiscoverySection />
+		<MagazineRow title="Rutas" magazines={rutasMagazines} id="revistas" />
+		<MagazineRow title="Variedades" magazines={variedadesMagazines} />
+		<MagazineRow title="Más Leídas" magazines={masLeidasMagazines} id="articulos" />
+		<MagazineRow title="Recomendadas" magazines={recomendadasMagazines} />
+		<TourismMap />
+		<MasonryGrid />
+		<AdvertiserSpotlight />
+		<BusinessProfile />
+		<FeaturesBar />
+	</main>
+	<Footer />
+</Layout>

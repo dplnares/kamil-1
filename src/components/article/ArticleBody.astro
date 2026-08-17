@@ -1,0 +1,112 @@
+---
+import type { ArticleBlock } from '../../data/articles';
+import ArticleBusinessEmbed from './ArticleBusinessEmbed.astro';
+
+interface Props {
+	blocks: ArticleBlock[];
+}
+
+const { blocks } = Astro.props;
+---
+
+<div class="article-body">
+	{blocks.map((block) => {
+		if (block.type === 'paragraph') {
+			return <p class="article-body__p">{block.text}</p>;
+		}
+		if (block.type === 'heading') {
+			return <h2 class="article-body__h2">{block.text}</h2>;
+		}
+		if (block.type === 'quote') {
+			return (
+				<blockquote class="article-body__quote">
+					<p>{block.text}</p>
+					{block.attribution && <cite>— {block.attribution}</cite>}
+				</blockquote>
+			);
+		}
+		if (block.type === 'image') {
+			return (
+				<figure class="article-body__figure">
+					<img src={block.src} alt={block.caption ?? ''} loading="lazy" />
+					{block.caption && <figcaption>{block.caption}</figcaption>}
+				</figure>
+			);
+		}
+		if (block.type === 'business' && block.business) {
+			return <ArticleBusinessEmbed business={block.business} />;
+		}
+		return null;
+	})}
+</div>
+
+<style>
+	.article-body {
+		font-size: 1.125rem;
+		line-height: 1.8;
+		color: var(--kamil-gray-800);
+	}
+
+	.article-body__p {
+		margin: 0 0 1.75rem;
+	}
+
+	.article-body__h2 {
+		margin: 2.5rem 0 1.25rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		line-height: 1.3;
+		letter-spacing: -0.02em;
+	}
+
+	.article-body__quote {
+		margin: 2.5rem 0;
+		padding: 1.75rem 2rem;
+		border-left: 4px solid var(--kamil-blue-700);
+		background: var(--kamil-blue-50);
+		border-radius: 0 var(--radius-md) var(--radius-md) 0;
+	}
+
+	.article-body__quote p {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.15rem, 2vw, 1.35rem);
+		font-style: italic;
+		font-weight: 600;
+		color: var(--kamil-gray-900);
+		line-height: 1.5;
+	}
+
+	.article-body__quote cite {
+		font-size: 0.875rem;
+		font-style: normal;
+		font-weight: 500;
+		color: var(--kamil-gray-600);
+	}
+
+	.article-body__figure {
+		margin: 2.5rem -1rem;
+	}
+
+	@media (min-width: 640px) {
+		.article-body__figure {
+			margin-inline: -2rem;
+		}
+	}
+
+	.article-body__figure img {
+		width: 100%;
+		border-radius: var(--radius-md);
+	}
+
+	.article-body__figure figcaption {
+		margin-top: 0.75rem;
+		padding-inline: 1rem;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-500);
+		line-height: 1.5;
+		text-align: center;
+	}
+</style>

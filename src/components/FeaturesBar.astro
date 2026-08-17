@@ -1,0 +1,72 @@
+---
+import { features } from '../data/home';
+
+const icons = [
+	'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20',
+	'M21 21l-4.3-4.3M11 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+	'M22 3H2l8 9.46V19l4 2v-8.54L22 3z',
+	'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z',
+];
+---
+
+<section class="features section" aria-label="Características de la plataforma">
+	<div class="container">
+		<div class="features__grid">
+			{features.map((feature, i) => (
+				<div class="features__item">
+					<div class="features__icon">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+							<path d={icons[i]} />
+						</svg>
+					</div>
+					<h3 class="features__title">{feature.title}</h3>
+					<p class="features__desc">{feature.description}</p>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.features {
+		padding-block: 3rem;
+		border-top: 1px solid var(--kamil-gray-200);
+	}
+
+	.features__grid {
+		display: grid;
+		gap: 2rem;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	}
+
+	.features__item {
+		text-align: center;
+		padding: 1.5rem;
+	}
+
+	.features__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 52px;
+		height: 52px;
+		margin-bottom: 1rem;
+		background: var(--kamil-blue-50);
+		color: var(--kamil-blue-700);
+		border-radius: var(--radius-md);
+	}
+
+	.features__title {
+		margin: 0 0 0.5rem;
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+	}
+
+	.features__desc {
+		margin: 0;
+		font-size: 0.875rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.6;
+	}
+</style>

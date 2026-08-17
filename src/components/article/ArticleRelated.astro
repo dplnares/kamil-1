@@ -1,0 +1,146 @@
+---
+import type { Article } from '../../data/articles';
+
+interface Props {
+	articles: Article[];
+}
+
+const { articles } = Astro.props;
+---
+
+{articles.length > 0 && (
+	<section class="related" aria-label="Artículos relacionados">
+		<div class="container">
+			<h2 class="related__title">También te puede interesar</h2>
+			<div class="related__grid">
+				{articles.map((article) => (
+					<a href={`/articulo/${article.slug}`} class="related__card">
+						<div class="related__media">
+							<img src={article.heroImage} alt="" loading="lazy" />
+							<span class="related__category">{article.category}</span>
+						</div>
+						<div class="related__body">
+							<h3 class="related__card-title">{article.title}</h3>
+							<p class="related__excerpt">{article.subtitle}</p>
+							<div class="related__meta">
+								<span>{article.author}</span>
+								<span aria-hidden="true">·</span>
+								<span>{article.readTime} de lectura</span>
+							</div>
+						</div>
+					</a>
+				))}
+			</div>
+		</div>
+	</section>
+)}
+
+<style>
+	.related {
+		padding-block: var(--section-gap);
+		background: var(--kamil-off-white);
+		border-top: 1px solid var(--kamil-gray-200);
+	}
+
+	.related__title {
+		margin: 0 0 1.75rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		letter-spacing: -0.02em;
+	}
+
+	.related__grid {
+		display: grid;
+		gap: 1.5rem;
+	}
+
+	@media (min-width: 768px) {
+		.related__grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	.related__card {
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		color: inherit;
+		background: var(--kamil-white);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		border: 1px solid var(--kamil-gray-200);
+		transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+	}
+
+	.related__card:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+		border-color: transparent;
+	}
+
+	.related__media {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background: var(--kamil-gray-100);
+	}
+
+	.related__media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.45s ease;
+	}
+
+	.related__card:hover .related__media img {
+		transform: scale(1.05);
+	}
+
+	.related__category {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		padding: 0.3rem 0.75rem;
+		background: var(--kamil-blue-700);
+		color: var(--kamil-white);
+		border-radius: 999px;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.related__body {
+		padding: 1.25rem 1.375rem 1.375rem;
+	}
+
+	.related__card-title {
+		margin: 0 0 0.5rem;
+		font-family: var(--font-display);
+		font-size: 1.0625rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		line-height: 1.3;
+		letter-spacing: -0.02em;
+	}
+
+	.related__excerpt {
+		margin: 0 0 0.875rem;
+		font-size: 0.875rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.55;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.related__meta {
+		display: flex;
+		gap: 0.5rem;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-400);
+	}
+</style>

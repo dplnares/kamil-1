@@ -1,0 +1,174 @@
+---
+import type { ArticleBusiness } from '../../data/articles';
+
+interface Props {
+	business: ArticleBusiness;
+}
+
+const { business } = Astro.props;
+---
+
+<aside class="business-embed" aria-label={`Recomendado: ${business.name}`}>
+	<a href="#" class="business-embed__link">
+		<div class="business-embed__media">
+			<img src={business.cover} alt="" loading="lazy" />
+			<span class="business-embed__category">{business.category}</span>
+		</div>
+		<div class="business-embed__body">
+			<div class="business-embed__header">
+				<img class="business-embed__logo" src={business.logo} alt="" loading="lazy" />
+				<div>
+					<h4 class="business-embed__name">{business.name}</h4>
+					<p class="business-embed__tagline">{business.tagline}</p>
+				</div>
+			</div>
+			<div class="business-embed__footer">
+				<span class="business-embed__location">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+					</svg>
+					{business.location}
+				</span>
+				<span class="business-embed__rating">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+						<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+					</svg>
+					{business.rating}
+				</span>
+			</div>
+		</div>
+	</a>
+</aside>
+
+<style>
+	.business-embed {
+		margin: 2.5rem 0;
+	}
+
+	.business-embed__link {
+		display: grid;
+		text-decoration: none;
+		color: inherit;
+		background: var(--kamil-white);
+		border: 1px solid var(--kamil-gray-200);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+	}
+
+	@media (min-width: 540px) {
+		.business-embed__link {
+			grid-template-columns: 200px 1fr;
+		}
+	}
+
+	.business-embed__link:hover {
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+		transform: translateY(-3px);
+		border-color: var(--kamil-blue-500);
+	}
+
+	.business-embed__media {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		background: var(--kamil-gray-100);
+	}
+
+	@media (min-width: 540px) {
+		.business-embed__media {
+			aspect-ratio: auto;
+			min-height: 100%;
+		}
+	}
+
+	.business-embed__media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.45s ease;
+	}
+
+	.business-embed__link:hover .business-embed__media img {
+		transform: scale(1.05);
+	}
+
+	.business-embed__category {
+		position: absolute;
+		top: 0.75rem;
+		left: 0.75rem;
+		padding: 0.25rem 0.625rem;
+		background: var(--kamil-white);
+		border-radius: 999px;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--kamil-blue-700);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	}
+
+	.business-embed__body {
+		padding: 1.25rem 1.375rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	.business-embed__header {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.875rem;
+		margin-bottom: 1rem;
+	}
+
+	.business-embed__logo {
+		width: 44px;
+		height: 44px;
+		border-radius: var(--radius-sm);
+		object-fit: cover;
+		flex-shrink: 0;
+		border: 2px solid var(--kamil-gray-100);
+	}
+
+	.business-embed__name {
+		margin: 0 0 0.2rem;
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+	}
+
+	.business-embed__tagline {
+		margin: 0;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.45;
+	}
+
+	.business-embed__footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		font-size: 0.8125rem;
+	}
+
+	.business-embed__location {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--kamil-gray-500);
+	}
+
+	.business-embed__rating {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+	}
+
+	.business-embed__rating svg {
+		color: #f59e0b;
+	}
+</style>

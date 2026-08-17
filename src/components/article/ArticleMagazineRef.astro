@@ -1,0 +1,125 @@
+---
+import type { ArticleMagazine } from '../../data/articles';
+
+interface Props {
+	magazine: ArticleMagazine;
+}
+
+const { magazine } = Astro.props;
+---
+
+<aside class="magazine-ref">
+	<a href="#" class="magazine-ref__link">
+		<img class="magazine-ref__cover" src={magazine.cover} alt={`Portada de ${magazine.title}`} loading="lazy" />
+		<div class="magazine-ref__body">
+			<span class="magazine-ref__label">Publicado en</span>
+			<h4 class="magazine-ref__title">{magazine.title}</h4>
+			<div class="magazine-ref__meta">
+				<span>{magazine.issue}</span>
+				<span aria-hidden="true">·</span>
+				<span>{magazine.publishedAt}</span>
+			</div>
+			<span class="magazine-ref__page">{magazine.page}</span>
+			<span class="magazine-ref__cta">
+				Ver revista
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+					<path d="M5 12h14M12 5l7 7-7 7" />
+				</svg>
+			</span>
+		</div>
+	</a>
+</aside>
+
+<style>
+	.magazine-ref {
+		margin-bottom: 2.5rem;
+	}
+
+	@media (min-width: 1024px) {
+		.magazine-ref {
+			position: sticky;
+			top: calc(var(--header-height) + 2rem);
+			margin-bottom: 0;
+		}
+	}
+
+	.magazine-ref__link {
+		display: flex;
+		gap: 1rem;
+		padding: 1rem 1.125rem;
+		background: var(--kamil-off-white);
+		border: 1px solid var(--kamil-gray-200);
+		border-radius: var(--radius-md);
+		text-decoration: none;
+		color: inherit;
+		transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+	}
+
+	.magazine-ref__link:hover {
+		border-color: var(--kamil-blue-500);
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+		transform: translateY(-2px);
+	}
+
+	.magazine-ref__cover {
+		width: 64px;
+		height: 88px;
+		object-fit: cover;
+		border-radius: 6px;
+		flex-shrink: 0;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	}
+
+	.magazine-ref__body {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.magazine-ref__label {
+		font-size: 0.6875rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--kamil-gray-400);
+		margin-bottom: 0.25rem;
+	}
+
+	.magazine-ref__title {
+		margin: 0 0 0.35rem;
+		font-family: var(--font-display);
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		line-height: 1.25;
+	}
+
+	.magazine-ref__meta {
+		display: flex;
+		gap: 0.375rem;
+		font-size: 0.75rem;
+		color: var(--kamil-gray-600);
+		margin-bottom: 0.25rem;
+	}
+
+	.magazine-ref__page {
+		font-size: 0.75rem;
+		color: var(--kamil-gray-400);
+		margin-bottom: 0.625rem;
+	}
+
+	.magazine-ref__cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--kamil-blue-700);
+		margin-top: auto;
+		transition: gap 0.2s;
+	}
+
+	.magazine-ref__link:hover .magazine-ref__cta {
+		gap: 0.55rem;
+	}
+</style>

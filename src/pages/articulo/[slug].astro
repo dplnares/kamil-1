@@ -1,0 +1,340 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ArticleProgress from '../../components/article/ArticleProgress.astro';
+import ArticleMagazineRef from '../../components/article/ArticleMagazineRef.astro';
+import ArticleBody from '../../components/article/ArticleBody.astro';
+import ArticleRelated from '../../components/article/ArticleRelated.astro';
+import { articles, getArticleBySlug, getRelatedArticles } from '../../data/articles';
+
+export function getStaticPaths() {
+	return articles.map((article) => ({
+		params: { slug: article.slug },
+	}));
+}
+
+const { slug } = Astro.params;
+const article = getArticleBySlug(slug!);
+
+if (!article) {
+	return Astro.redirect('/');
+}
+
+const related = getRelatedArticles(article.relatedSlugs);
+---
+
+<Layout title={`${article.title} — Kamil`} description={article.subtitle}>
+	<Header />
+	<ArticleProgress />
+
+	<article class="reader">
+		<header class="reader__hero">
+			<img
+				class="reader__hero-img"
+				src={article.heroImage}
+				alt={article.title}
+				loading="eager"
+			/>
+			<div class="reader__hero-overlay" />
+			<div class="reader__hero-content container">
+				<a href="/" class="reader__back">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="m15 18-6-6 6-6" />
+					</svg>
+					Volver
+				</a>
+				<span class="reader__category">{article.category}</span>
+				<h1 class="reader__title">{article.title}</h1>
+				<p class="reader__subtitle">{article.subtitle}</p>
+			</div>
+		</header>
+
+		<div class="reader__meta-bar">
+			<div class="container reader__meta-inner">
+				<div class="reader__author">
+					<img src={article.authorAvatar} alt={article.author} class="reader__avatar" />
+					<div>
+						<span class="reader__author-name">{article.author}</span>
+						<span class="reader__author-role">{article.authorRole}</span>
+					</div>
+				</div>
+				<div class="reader__meta-items">
+					<span class="reader__meta-item">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+						</svg>
+						{article.publishedAt}
+					</span>
+					<span class="reader__meta-item reader__meta-item--accent">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
+						</svg>
+						{article.readTime} de lectura
+					</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="reader__layout container" id="article-content">
+			<div class="reader__main">
+				<p class="reader__caption">{article.heroCaption}</p>
+				<ArticleBody blocks={article.body} />
+			</div>
+			<aside class="reader__sidebar">
+				<ArticleMagazineRef magazine={article.magazine} />
+			</aside>
+		</div>
+
+		<div class="reader__end">
+			<div class="container">
+				<div class="reader__end-actions">
+					<button class="reader__action" type="button" aria-label="Guardar artículo">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+						</svg>
+						Guardar
+					</button>
+					<button class="reader__action" type="button" aria-label="Compartir artículo">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" x2="12" y1="2" y2="15" />
+						</svg>
+						Compartir
+					</button>
+				</div>
+			</div>
+		</div>
+	</article>
+
+	<ArticleRelated articles={related} />
+	<Footer />
+</Layout>
+
+<style>
+	.reader {
+		padding-top: var(--header-height);
+	}
+
+	/* ── Hero ── */
+	.reader__hero {
+		position: relative;
+		height: clamp(420px, 65vh, 620px);
+		overflow: hidden;
+		background: var(--kamil-gray-900);
+	}
+
+	.reader__hero-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.reader__hero-overlay {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 45%, rgba(0, 0, 0, 0.15) 100%),
+			linear-gradient(to right, rgba(0, 0, 0, 0.2) 0%, transparent 60%);
+	}
+
+	.reader__hero-content {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding-bottom: clamp(2rem, 5vw, 3.5rem);
+		z-index: 2;
+	}
+
+	.reader__back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-bottom: auto;
+		padding-top: 1.5rem;
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.75);
+		text-decoration: none;
+		transition: color 0.2s;
+	}
+
+	.reader__back:hover {
+		color: var(--kamil-white);
+	}
+
+	.reader__category {
+		display: inline-block;
+		align-self: flex-start;
+		padding: 0.4rem 1rem;
+		background: rgba(255, 255, 255, 0.15);
+		backdrop-filter: blur(12px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 999px;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: var(--kamil-white);
+		margin-bottom: 1rem;
+	}
+
+	.reader__title {
+		margin: 0 0 1rem;
+		font-family: var(--font-display);
+		font-size: clamp(2rem, 5.5vw, 3.5rem);
+		font-weight: 800;
+		color: var(--kamil-white);
+		line-height: 1.08;
+		letter-spacing: -0.04em;
+		max-width: 900px;
+		text-shadow: 0 2px 24px rgba(0, 0, 0, 0.3);
+	}
+
+	.reader__subtitle {
+		margin: 0;
+		font-size: clamp(1rem, 2vw, 1.25rem);
+		color: rgba(255, 255, 255, 0.8);
+		line-height: 1.6;
+		max-width: 680px;
+	}
+
+	/* ── Meta bar ── */
+	.reader__meta-bar {
+		background: var(--kamil-white);
+		border-bottom: 1px solid var(--kamil-gray-200);
+		padding-block: 1.25rem;
+	}
+
+	.reader__meta-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+	}
+
+	.reader__author {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+	}
+
+	.reader__avatar {
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 2px solid var(--kamil-gray-100);
+	}
+
+	.reader__author-name {
+		display: block;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		color: var(--kamil-gray-900);
+	}
+
+	.reader__author-role {
+		display: block;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-500);
+	}
+
+	.reader__meta-items {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+
+	.reader__meta-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.875rem;
+		color: var(--kamil-gray-600);
+	}
+
+	.reader__meta-item svg {
+		color: var(--kamil-gray-400);
+	}
+
+	.reader__meta-item--accent {
+		font-weight: 600;
+		color: var(--kamil-blue-700);
+	}
+
+	.reader__meta-item--accent svg {
+		color: var(--kamil-blue-700);
+	}
+
+	/* ── Layout ── */
+	.reader__layout {
+		display: grid;
+		gap: 2.5rem;
+		padding-block: 3rem 2rem;
+	}
+
+	@media (min-width: 1024px) {
+		.reader__layout {
+			grid-template-columns: 1fr 280px;
+			gap: 4rem;
+			align-items: start;
+		}
+	}
+
+	.reader__main {
+		max-width: 720px;
+	}
+
+	.reader__caption {
+		margin: 0 0 2.5rem;
+		font-size: 0.875rem;
+		color: var(--kamil-gray-500);
+		line-height: 1.5;
+		font-style: italic;
+	}
+
+	.reader__sidebar {
+		order: -1;
+	}
+
+	@media (min-width: 1024px) {
+		.reader__sidebar {
+			order: 0;
+		}
+	}
+
+	/* ── End actions ── */
+	.reader__end {
+		padding-bottom: 3rem;
+	}
+
+	.reader__end-actions {
+		display: flex;
+		gap: 0.75rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--kamil-gray-200);
+		max-width: 720px;
+	}
+
+	.reader__action {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.625rem 1.25rem;
+		background: var(--kamil-gray-100);
+		border-radius: 999px;
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--kamil-gray-700);
+		transition: background 0.2s, color 0.2s;
+	}
+
+	.reader__action:hover {
+		background: var(--kamil-blue-50);
+		color: var(--kamil-blue-700);
+	}
+</style>

@@ -1,0 +1,553 @@
+---
+import { categories, discoveryContent } from '../data/home';
+
+const icons: Record<string, string> = {
+	compass: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-13h2v6l4 2.5-1 1.6-5-3.1V7z',
+	utensils: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7',
+	building: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M6 12h4M14 12h4M6 16h4M14 16h4M6 8h4M14 8h4M10 22v-4h4v4',
+	sparkles: 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z',
+	calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+};
+
+const categoryEntries = Object.entries(discoveryContent);
+const defaultCategory = categories[0].id;
+---
+
+<section class="discovery section" id="descubrir" aria-label="Descubre contenido por interés">
+	<div class="container">
+		<header class="discovery__header">
+			<h2 class="discovery__title">Descubre por interés</h2>
+			<p class="discovery__subtitle">Explora contenido curado según lo que te apasiona de Arequipa</p>
+		</header>
+
+		<div class="discovery__tabs-wrap">
+			<div class="discovery__tabs" role="tablist" aria-label="Categorías de interés">
+				<div class="discovery__indicator" id="discovery-indicator" aria-hidden="true" />
+				{categories.map((cat, i) => (
+					<button
+						class:list={['discovery__tab', { 'discovery__tab--active': cat.id === defaultCategory }]}
+						type="button"
+						role="tab"
+						aria-selected={cat.id === defaultCategory}
+						aria-controls={`panel-${cat.id}`}
+						data-category={cat.id}
+						id={`tab-${cat.id}`}
+					>
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+							<path d={icons[cat.icon]} />
+						</svg>
+						{cat.label}
+					</button>
+				))}
+			</div>
+		</div>
+
+		<div class="discovery__panels" id="discovery-panels">
+			{categoryEntries.map(([id, content], panelIndex) => (
+				<div
+					class:list={[
+						'discovery__panel',
+						{ 'discovery__panel--active': id === defaultCategory },
+					]}
+					role="tabpanel"
+					id={`panel-${id}`}
+					aria-labelledby={`tab-${id}`}
+					data-category={id}
+					data-accent={content.accent}
+					hidden={id !== defaultCategory}
+				>
+					<p class="discovery__tagline" style={`--accent: ${content.accent}`}>
+						{content.tagline}
+					</p>
+
+					<div class="discovery__layout">
+						<a href={content.featured.href ?? '#'} class="discovery__featured">
+							<div class="discovery__featured-media">
+								<img src={content.featured.cover} alt={content.featured.title} loading={panelIndex === 0 ? 'eager' : 'lazy'} />
+								<div class="discovery__featured-gradient" />
+							</div>
+							<div class="discovery__featured-body">
+								<div class="discovery__featured-meta">
+									<span class="discovery__featured-issue">{content.featured.issue}</span>
+									<span class="discovery__featured-date">{content.featured.publishedAt}</span>
+									<span class="discovery__featured-time">{content.featured.readTime}</span>
+								</div>
+								<h3 class="discovery__featured-title">{content.featured.title}</h3>
+								<p class="discovery__featured-desc">{content.featured.description}</p>
+								<span class="discovery__featured-cta">
+									Leer ahora
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+										<path d="M5 12h14M12 5l7 7-7 7" />
+									</svg>
+								</span>
+							</div>
+						</a>
+
+						<div class="discovery__grid">
+							{content.items.map((item, i) => (
+								<a href="#" class="discovery__card" style={`--delay: ${i * 60}ms`}>
+									<div class="discovery__card-media">
+										<img src={item.cover} alt={item.title} loading="lazy" />
+									</div>
+									<div class="discovery__card-body">
+										<h4 class="discovery__card-title">{item.title}</h4>
+										<p class="discovery__card-desc">{item.description}</p>
+										<span class="discovery__card-meta">{item.meta}</span>
+									</div>
+								</a>
+							))}
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	function initDiscovery() {
+		const section = document.querySelector<HTMLElement>('.discovery');
+		const tabs = section?.querySelectorAll<HTMLButtonElement>('.discovery__tab');
+		const panels = section?.querySelectorAll<HTMLElement>('.discovery__panel');
+		const indicator = document.getElementById('discovery-indicator');
+		const tabsWrap = section?.querySelector<HTMLElement>('.discovery__tabs');
+
+		if (!section || !tabs?.length || !panels?.length || !indicator || !tabsWrap) return;
+
+		let activeId = tabs[0].dataset.category!;
+		let isTransitioning = false;
+
+		function moveIndicator(tab: HTMLButtonElement) {
+			const tabsRect = tabsWrap!.getBoundingClientRect();
+			const tabRect = tab.getBoundingClientRect();
+			indicator!.style.width = `${tabRect.width}px`;
+			indicator!.style.transform = `translateX(${tabRect.left - tabsRect.left}px)`;
+		}
+
+		function animatePanel(panel: HTMLElement, className: string) {
+			panel.classList.add(className);
+			return new Promise<void>((resolve) => {
+				const onEnd = (e: AnimationEvent) => {
+					if (e.target === panel) {
+						panel.removeEventListener('animationend', onEnd);
+						panel.classList.remove(className);
+						resolve();
+					}
+				};
+				panel.addEventListener('animationend', onEnd);
+				setTimeout(resolve, 500);
+			});
+		}
+
+		async function switchCategory(categoryId: string) {
+			if (isTransitioning || categoryId === activeId) return;
+			isTransitioning = true;
+
+			const currentPanel = section!.querySelector<HTMLElement>(`.discovery__panel[data-category="${activeId}"]`);
+			const nextPanel = section!.querySelector<HTMLElement>(`.discovery__panel[data-category="${categoryId}"]`);
+			const nextTab = section!.querySelector<HTMLButtonElement>(`.discovery__tab[data-category="${categoryId}"]`);
+
+			if (!currentPanel || !nextPanel || !nextTab) {
+				isTransitioning = false;
+				return;
+			}
+
+			tabs!.forEach((t) => {
+				const isActive = t.dataset.category === categoryId;
+				t.classList.toggle('discovery__tab--active', isActive);
+				t.setAttribute('aria-selected', String(isActive));
+			});
+			moveIndicator(nextTab);
+
+			await animatePanel(currentPanel, 'discovery__panel--exit');
+
+			currentPanel.classList.remove('discovery__panel--active');
+			currentPanel.setAttribute('hidden', '');
+
+			nextPanel.removeAttribute('hidden');
+			nextPanel.classList.add('discovery__panel--active', 'discovery__panel--enter');
+
+			section!.style.setProperty('--discovery-accent', nextPanel.dataset.accent ?? '#1565c0');
+
+			await animatePanel(nextPanel, 'discovery__panel--enter');
+			activeId = categoryId;
+			isTransitioning = false;
+		}
+
+		tabs.forEach((tab) => {
+			tab.addEventListener('click', () => {
+				const id = tab.dataset.category;
+				if (id) switchCategory(id);
+			});
+		});
+
+		const activeTab = section.querySelector<HTMLButtonElement>('.discovery__tab--active');
+		if (activeTab) {
+			requestAnimationFrame(() => moveIndicator(activeTab));
+		}
+		window.addEventListener('resize', () => {
+			const current = section.querySelector<HTMLButtonElement>('.discovery__tab--active');
+			if (current) moveIndicator(current);
+		}, { passive: true });
+	}
+
+	initDiscovery();
+	document.addEventListener('astro:page-load', initDiscovery);
+</script>
+
+<style>
+	.discovery {
+		--discovery-accent: #1565c0;
+		padding-block: var(--section-gap);
+	}
+
+	.discovery__header {
+		margin-bottom: 2rem;
+	}
+
+	.discovery__title {
+		margin: 0 0 0.5rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		letter-spacing: -0.03em;
+	}
+
+	.discovery__subtitle {
+		margin: 0;
+		font-size: 1.0625rem;
+		color: var(--kamil-gray-600);
+		max-width: 480px;
+		line-height: 1.6;
+	}
+
+	/* ── Tabs ── */
+	.discovery__tabs-wrap {
+		margin-bottom: 1.75rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.discovery__tabs-wrap::-webkit-scrollbar {
+		display: none;
+	}
+
+	.discovery__tabs {
+		position: relative;
+		display: inline-flex;
+		gap: 0.375rem;
+		padding: 0.375rem;
+		background: var(--kamil-gray-100);
+		border-radius: 999px;
+		min-width: min-content;
+	}
+
+	.discovery__indicator {
+		position: absolute;
+		top: 0.375rem;
+		left: 0;
+		height: calc(100% - 0.75rem);
+		background: var(--kamil-white);
+		border-radius: 999px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+		transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1), width 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+		pointer-events: none;
+		z-index: 0;
+	}
+
+	.discovery__tab {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.75rem 1.25rem;
+		border-radius: 999px;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--kamil-gray-600);
+		white-space: nowrap;
+		transition: color 0.3s ease;
+	}
+
+	.discovery__tab:hover {
+		color: var(--kamil-gray-900);
+	}
+
+	.discovery__tab--active {
+		color: var(--kamil-gray-900);
+		font-weight: 600;
+	}
+
+	/* ── Panels ── */
+	.discovery__panels {
+		position: relative;
+		min-height: 520px;
+	}
+
+	.discovery__panel {
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(16px);
+		transition: none;
+	}
+
+	.discovery__panel--active {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+	}
+
+	.discovery__panel[hidden] {
+		display: none;
+	}
+
+	.discovery__panel--exit {
+		animation: discovery-exit 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+	}
+
+	.discovery__panel--enter {
+		animation: discovery-enter 0.45s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+	}
+
+	@keyframes discovery-exit {
+		from { opacity: 1; transform: translateY(0); }
+		to { opacity: 0; transform: translateY(-12px); }
+	}
+
+	@keyframes discovery-enter {
+		from { opacity: 0; transform: translateY(20px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	.discovery__tagline {
+		margin: 0 0 1.25rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--accent);
+		letter-spacing: 0.02em;
+	}
+
+	/* ── Layout ── */
+	.discovery__layout {
+		display: grid;
+		gap: 1.25rem;
+	}
+
+	@media (min-width: 900px) {
+		.discovery__layout {
+			grid-template-columns: 1.1fr 1fr;
+			gap: 1.5rem;
+			align-items: start;
+		}
+	}
+
+	/* ── Featured card ── */
+	.discovery__featured {
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		color: inherit;
+		background: var(--kamil-white);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		border: 1px solid var(--kamil-gray-200);
+		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+		transition: transform 0.35s ease, box-shadow 0.35s ease;
+	}
+
+	.discovery__featured:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+	}
+
+	.discovery__featured-media {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		background: var(--kamil-gray-100);
+	}
+
+	.discovery__featured-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.55s ease;
+	}
+
+	.discovery__featured:hover .discovery__featured-media img {
+		transform: scale(1.05);
+	}
+
+	.discovery__featured-gradient {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, rgba(0, 0, 0, 0.35) 0%, transparent 50%);
+		pointer-events: none;
+	}
+
+	.discovery__featured-body {
+		padding: 1.375rem 1.5rem 1.5rem;
+	}
+
+	.discovery__featured-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		margin-bottom: 0.75rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--kamil-gray-400);
+	}
+
+	.discovery__featured-issue {
+		padding: 0.2rem 0.5rem;
+		background: var(--kamil-blue-50);
+		color: var(--kamil-blue-700);
+		border-radius: 4px;
+	}
+
+	.discovery__featured-title {
+		margin: 0 0 0.625rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		line-height: 1.25;
+		letter-spacing: -0.02em;
+	}
+
+	.discovery__featured-desc {
+		margin: 0 0 1.125rem;
+		font-size: 0.9375rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.65;
+	}
+
+	.discovery__featured-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--discovery-accent);
+		transition: gap 0.25s ease;
+	}
+
+	.discovery__featured:hover .discovery__featured-cta {
+		gap: 0.75rem;
+	}
+
+	.discovery__featured-cta svg {
+		transition: transform 0.25s ease;
+	}
+
+	.discovery__featured:hover .discovery__featured-cta svg {
+		transform: translateX(4px);
+	}
+
+	/* ── Grid cards ── */
+	.discovery__grid {
+		display: grid;
+		gap: 0.875rem;
+		grid-template-columns: 1fr;
+	}
+
+	@media (min-width: 540px) {
+		.discovery__grid {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	.discovery__panel--enter .discovery__card {
+		animation: card-stagger 0.45s cubic-bezier(0.34, 1.2, 0.64, 1) both;
+		animation-delay: var(--delay, 0ms);
+	}
+
+	.discovery__panel--active:not(.discovery__panel--enter) .discovery__card {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	@keyframes card-stagger {
+		from { opacity: 0; transform: translateY(16px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	.discovery__card {
+		display: flex;
+		gap: 0.875rem;
+		text-decoration: none;
+		color: inherit;
+		padding: 0.75rem;
+		background: var(--kamil-white);
+		border: 1px solid var(--kamil-gray-200);
+		border-radius: var(--radius-md);
+		transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+	}
+
+	.discovery__card:hover {
+		border-color: var(--discovery-accent);
+		transform: translateX(4px);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+	}
+
+	.discovery__card-media {
+		flex-shrink: 0;
+		width: 80px;
+		height: 80px;
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+		background: var(--kamil-gray-100);
+	}
+
+	.discovery__card-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s ease;
+	}
+
+	.discovery__card:hover .discovery__card-media img {
+		transform: scale(1.08);
+	}
+
+	.discovery__card-body {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.discovery__card-title {
+		margin: 0 0 0.25rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		line-height: 1.3;
+	}
+
+	.discovery__card-desc {
+		margin: 0 0 0.375rem;
+		font-size: 0.75rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.45;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		flex: 1;
+	}
+
+	.discovery__card-meta {
+		font-size: 0.6875rem;
+		font-weight: 600;
+		color: var(--kamil-gray-400);
+	}
+
+	@media (max-width: 899px) {
+		.discovery__panels {
+			min-height: auto;
+		}
+	}
+</style>

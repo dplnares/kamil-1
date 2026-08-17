@@ -1,0 +1,437 @@
+---
+import { advertisers } from '../data/home';
+
+const categoryColors: Record<string, string> = {
+	Restaurante: '#e53935',
+	Hotel: '#1565c0',
+	Clínica: '#00897b',
+	'Operador Turístico': '#f57c00',
+};
+---
+
+<section class="experiences section" id="negocios" aria-label="Experiencias destacadas en Arequipa">
+	<div class="experiences__header container">
+		<div class="section-label">
+			<h2>Experiencias en Arequipa</h2>
+			<a href="#">Explorar todo</a>
+		</div>
+		<p class="experiences__subtitle">
+			Recomendaciones curadas — restaurantes, hoteles, clínicas y operadores turísticos seleccionados por Kamil.
+		</p>
+	</div>
+
+	<div class="experiences__viewport">
+		<button class="experiences__arrow experiences__arrow--prev" type="button" aria-label="Experiencia anterior" disabled>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+				<path d="m15 18-6-6 6-6" />
+			</svg>
+		</button>
+
+		<div class="experiences__track" role="list" tabindex="0">
+			{advertisers.map((exp) => (
+				<article class="exp-card" role="listitem" style={`--cat-color: ${categoryColors[exp.category] ?? '#475569'}`}>
+					<a href="#" class="exp-card__link">
+						<div class="exp-card__media">
+							<img
+								class="exp-card__image"
+								src={exp.cover}
+								alt={exp.name}
+								loading="lazy"
+								draggable="false"
+							/>
+							<span class="exp-card__badge">{exp.category}</span>
+							<div class="exp-card__rating">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+								</svg>
+								{exp.rating}
+							</div>
+						</div>
+
+						<div class="exp-card__body">
+							<div class="exp-card__identity">
+								<img class="exp-card__logo" src={exp.logo} alt="" loading="lazy" />
+								<div class="exp-card__identity-text">
+									<h3 class="exp-card__name">{exp.name}</h3>
+									<p class="exp-card__tagline">{exp.tagline}</p>
+								</div>
+							</div>
+
+							<div class="exp-card__quick">
+								<span class="exp-card__quick-item">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+										<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+									</svg>
+									{exp.location}
+								</span>
+								<span class="exp-card__quick-item">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+										<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
+									</svg>
+									{exp.quickInfo}
+								</span>
+								<span class="exp-card__highlight">{exp.highlight}</span>
+							</div>
+
+							<span class="exp-card__cta">
+								Leer más
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+									<path d="M5 12h14M12 5l7 7-7 7" />
+								</svg>
+							</span>
+						</div>
+					</a>
+				</article>
+			))}
+		</div>
+
+		<button class="experiences__arrow experiences__arrow--next" type="button" aria-label="Siguiente experiencia">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+				<path d="m9 18 6-6-6-6" />
+			</svg>
+		</button>
+	</div>
+</section>
+
+<script>
+	function initExperiences() {
+		const section = document.querySelector<HTMLElement>('.experiences');
+		const track = section?.querySelector<HTMLElement>('.experiences__track');
+		const prevBtn = section?.querySelector<HTMLButtonElement>('.experiences__arrow--prev');
+		const nextBtn = section?.querySelector<HTMLButtonElement>('.experiences__arrow--next');
+
+		if (!section || !track || !prevBtn || !nextBtn) return;
+
+		const scrollAmount = () => track.clientWidth * 0.7;
+
+		function updateArrows() {
+			const { scrollLeft, scrollWidth, clientWidth } = track!;
+			prevBtn!.disabled = scrollLeft <= 4;
+			nextBtn!.disabled = scrollLeft + clientWidth >= scrollWidth - 4;
+		}
+
+		prevBtn.addEventListener('click', () => {
+			track!.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
+		});
+		nextBtn.addEventListener('click', () => {
+			track!.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
+		});
+		track.addEventListener('scroll', updateArrows, { passive: true });
+
+		track.addEventListener(
+			'wheel',
+			(e) => {
+				if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+					e.preventDefault();
+					track!.scrollBy({ left: e.deltaY, behavior: 'auto' });
+				}
+			},
+			{ passive: false }
+		);
+
+		section.addEventListener('mouseenter', () => section.classList.add('experiences--active'));
+		section.addEventListener('mouseleave', () => section.classList.remove('experiences--active'));
+
+		updateArrows();
+		window.addEventListener('resize', updateArrows, { passive: true });
+	}
+
+	initExperiences();
+	document.addEventListener('astro:page-load', initExperiences);
+</script>
+
+<style>
+	.experiences {
+		position: relative;
+		padding-block: var(--section-gap);
+		background: var(--kamil-off-white);
+	}
+
+	.experiences__header {
+		margin-bottom: 1.75rem;
+	}
+
+	.experiences__subtitle {
+		margin: -0.5rem 0 0;
+		font-size: 1rem;
+		color: var(--kamil-gray-600);
+		max-width: 560px;
+		line-height: 1.6;
+	}
+
+	.experiences__viewport {
+		position: relative;
+	}
+
+	/* ── Track ── */
+	.experiences__track {
+		display: flex;
+		gap: 1.25rem;
+		overflow-x: auto;
+		scroll-behavior: smooth;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+		padding: 0.5rem max(1rem, calc((100% - var(--max-width)) / 2 + 1rem)) 1rem;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.experiences__track::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* ── Experience card ── */
+	.exp-card {
+		flex: 0 0 clamp(300px, 32vw, 380px);
+		scroll-snap-align: start;
+	}
+
+	.exp-card__link {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		text-decoration: none;
+		color: inherit;
+		background: var(--kamil-white);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		border: 1px solid var(--kamil-gray-200);
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+		transition:
+			transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+			box-shadow 0.35s ease,
+			border-color 0.35s ease;
+	}
+
+	.exp-card__link:hover {
+		transform: translateY(-6px);
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+		border-color: transparent;
+	}
+
+	/* ── Large image ── */
+	.exp-card__media {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		background: var(--kamil-gray-100);
+	}
+
+	.exp-card__image {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+	}
+
+	.exp-card__link:hover .exp-card__image {
+		transform: scale(1.06);
+	}
+
+	.exp-card__badge {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		padding: 0.35rem 0.75rem;
+		background: var(--kamil-white);
+		color: var(--cat-color);
+		border-radius: 999px;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	}
+
+	.exp-card__rating {
+		position: absolute;
+		top: 1rem;
+		right: 1rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.35rem 0.625rem;
+		background: rgba(255, 255, 255, 0.95);
+		backdrop-filter: blur(8px);
+		border-radius: 999px;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+	}
+
+	.exp-card__rating svg {
+		color: #f59e0b;
+	}
+
+	/* ── Body ── */
+	.exp-card__body {
+		padding: 1.25rem 1.375rem 1.375rem;
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+	}
+
+	.exp-card__identity {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.875rem;
+		margin-bottom: 1rem;
+		margin-top: -2.25rem;
+		position: relative;
+		z-index: 2;
+	}
+
+	.exp-card__logo {
+		width: 52px;
+		height: 52px;
+		border-radius: var(--radius-sm);
+		object-fit: cover;
+		border: 3px solid var(--kamil-white);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+		flex-shrink: 0;
+		background: var(--kamil-white);
+	}
+
+	.exp-card__identity-text {
+		padding-top: 2rem;
+		min-width: 0;
+	}
+
+	.exp-card__name {
+		margin: 0 0 0.25rem;
+		font-family: var(--font-display);
+		font-size: 1.125rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		line-height: 1.25;
+		letter-spacing: -0.02em;
+	}
+
+	.exp-card__tagline {
+		margin: 0;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.45;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	/* ── Quick info ── */
+	.exp-card__quick {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin-bottom: 1.125rem;
+		flex: 1;
+	}
+
+	.exp-card__quick-item {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.4;
+	}
+
+	.exp-card__quick-item svg {
+		flex-shrink: 0;
+		color: var(--kamil-gray-400);
+	}
+
+	.exp-card__highlight {
+		display: inline-flex;
+		align-self: flex-start;
+		padding: 0.3rem 0.625rem;
+		background: var(--kamil-blue-50);
+		color: var(--kamil-blue-700);
+		border-radius: 6px;
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	/* ── Read more ── */
+	.exp-card__cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--kamil-gray-900);
+		transition: gap 0.25s ease, color 0.25s ease;
+	}
+
+	.exp-card__cta svg {
+		transition: transform 0.25s ease;
+	}
+
+	.exp-card__link:hover .exp-card__cta {
+		color: var(--kamil-blue-700);
+		gap: 0.75rem;
+	}
+
+	.exp-card__link:hover .exp-card__cta svg {
+		transform: translateX(4px);
+	}
+
+	/* ── Arrows ── */
+	.experiences__arrow {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: var(--kamil-white);
+		color: var(--kamil-gray-900);
+		border: 1px solid var(--kamil-gray-200);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.3s, transform 0.2s, background 0.2s;
+	}
+
+	.experiences--active .experiences__arrow {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.experiences__arrow:hover:not(:disabled) {
+		background: var(--kamil-gray-900);
+		color: var(--kamil-white);
+		border-color: var(--kamil-gray-900);
+		transform: translateY(-50%) scale(1.06);
+	}
+
+	.experiences__arrow:disabled {
+		opacity: 0 !important;
+		pointer-events: none;
+	}
+
+	.experiences__arrow--prev {
+		left: max(0.5rem, calc((100% - var(--max-width)) / 2));
+	}
+
+	.experiences__arrow--next {
+		right: max(0.5rem, calc((100% - var(--max-width)) / 2));
+	}
+
+	@media (max-width: 640px) {
+		.exp-card {
+			flex: 0 0 85vw;
+		}
+
+		.experiences__arrow {
+			opacity: 1;
+			pointer-events: auto;
+			width: 36px;
+			height: 36px;
+		}
+	}
+</style>

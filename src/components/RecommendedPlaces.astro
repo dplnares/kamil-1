@@ -1,0 +1,216 @@
+---
+import { recommendedPlaces } from '../data/home';
+
+const tabs = [
+	{ id: 'restaurants', label: 'Restaurantes', data: recommendedPlaces.restaurants },
+	{ id: 'hotels', label: 'Hoteles', data: recommendedPlaces.hotels },
+	{ id: 'attractions', label: 'Atracciones turísticas', data: recommendedPlaces.attractions },
+];
+---
+
+<section class="places section" id="lugares" aria-label="Lugares recomendados">
+	<div class="container">
+		<div class="section-label">
+			<h2>Lugares recomendados</h2>
+			<a href="#">Explorar mapa</a>
+		</div>
+
+		<div class="places__tabs" role="tablist">
+			{tabs.map((tab, i) => (
+				<button
+					class:list={['places__tab', { 'places__tab--active': i === 0 }]}
+					type="button"
+					role="tab"
+					aria-selected={i === 0}
+					data-tab={tab.id}
+				>
+					{tab.label}
+				</button>
+			))}
+		</div>
+
+		{tabs.map((tab, i) => (
+			<div
+				class:list={['places__panel', { 'places__panel--active': i === 0 }]}
+				role="tabpanel"
+				data-panel={tab.id}
+				hidden={i !== 0}
+			>
+				<div class="places__grid">
+					{tab.data.map((place) => (
+						<a href="#" class="place-card">
+							<div class="place-card__image">
+								<img src={place.image} alt="" loading="lazy" />
+								<span class="place-card__rating">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+									</svg>
+									{place.rating}
+								</span>
+							</div>
+							<div class="place-card__body">
+								<h3 class="place-card__name">{place.name}</h3>
+								<p class="place-card__type">{place.type}</p>
+								<p class="place-card__location">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+										<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+										<circle cx="12" cy="10" r="3" />
+									</svg>
+									{place.location}
+								</p>
+							</div>
+						</a>
+					))}
+				</div>
+			</div>
+		))}
+	</div>
+</section>
+
+<script>
+	const tabs = document.querySelectorAll<HTMLButtonElement>('.places__tab');
+	const panels = document.querySelectorAll<HTMLElement>('.places__panel');
+
+	tabs.forEach((tab) => {
+		tab.addEventListener('click', () => {
+			const target = tab.dataset.tab;
+			tabs.forEach((t) => {
+				t.classList.remove('places__tab--active');
+				t.setAttribute('aria-selected', 'false');
+			});
+			tab.classList.add('places__tab--active');
+			tab.setAttribute('aria-selected', 'true');
+
+			panels.forEach((panel) => {
+				const isActive = panel.dataset.panel === target;
+				panel.classList.toggle('places__panel--active', isActive);
+				if (isActive) panel.removeAttribute('hidden');
+				else panel.setAttribute('hidden', '');
+			});
+		});
+	});
+</script>
+
+<style>
+	.places__tabs {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 1.5rem;
+		overflow-x: auto;
+		padding-bottom: 0.25rem;
+		scrollbar-width: none;
+	}
+
+	.places__tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.places__tab {
+		padding: 0.625rem 1.25rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--kamil-gray-600);
+		background: var(--kamil-gray-100);
+		white-space: nowrap;
+		transition: all 0.2s;
+	}
+
+	.places__tab:hover {
+		color: var(--kamil-blue-700);
+		background: var(--kamil-blue-50);
+	}
+
+	.places__tab--active {
+		background: var(--kamil-blue-700);
+		color: var(--kamil-white);
+	}
+
+	.places__panel[hidden] {
+		display: none;
+	}
+
+	.places__grid {
+		display: grid;
+		gap: 1.25rem;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	}
+
+	.place-card {
+		display: block;
+		text-decoration: none;
+		background: var(--kamil-white);
+		border: 1px solid var(--kamil-gray-200);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		transition: border-color 0.3s, transform 0.3s;
+	}
+
+	.place-card:hover {
+		border-color: var(--kamil-blue-500);
+		transform: translateY(-3px);
+	}
+
+	.place-card__image {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+	}
+
+	.place-card__image img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s;
+	}
+
+	.place-card:hover .place-card__image img {
+		transform: scale(1.05);
+	}
+
+	.place-card__rating {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.35rem 0.625rem;
+		background: var(--kamil-white);
+		border-radius: 999px;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+	}
+
+	.place-card__rating svg {
+		color: #f59e0b;
+	}
+
+	.place-card__body {
+		padding: 1.125rem 1.25rem 1.25rem;
+	}
+
+	.place-card__name {
+		margin: 0 0 0.25rem;
+		font-size: 1.0625rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+	}
+
+	.place-card__type {
+		margin: 0 0 0.625rem;
+		font-size: 0.8125rem;
+		color: var(--kamil-blue-700);
+		font-weight: 500;
+	}
+
+	.place-card__location {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin: 0;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-400);
+	}
+</style>

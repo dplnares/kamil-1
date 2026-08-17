@@ -1,0 +1,135 @@
+/* Kamil Design System */
+:root {
+	--kamil-blue-900: #0a2463;
+	--kamil-blue-800: #0d3b8e;
+	--kamil-blue-700: #1565c0;
+	--kamil-blue-600: #1e88e5;
+	--kamil-blue-500: #42a5f5;
+	--kamil-blue-100: #e3f2fd;
+	--kamil-blue-50: #f0f7ff;
+
+	--kamil-white: #ffffff;
+	--kamil-off-white: #f8fafc;
+	--kamil-gray-100: #f1f5f9;
+	--kamil-gray-200: #e2e8f0;
+	--kamil-gray-400: #94a3b8;
+	--kamil-gray-600: #475569;
+	--kamil-gray-800: #1e293b;
+	--kamil-gray-900: #0f172a;
+
+	--font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+	--font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
+	--radius-xl: 24px;
+
+	--header-height: 72px;
+	--max-width: 1400px;
+	--section-gap: clamp(3rem, 6vw, 5rem);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	-webkit-font-smoothing: antialiased;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-body);
+	font-size: 16px;
+	line-height: 1.6;
+	color: var(--kamil-gray-800);
+	background: var(--kamil-white);
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	font-family: inherit;
+	cursor: pointer;
+	border: none;
+	background: none;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.container {
+	width: min(100% - 2rem, var(--max-width));
+	margin-inline: auto;
+}
+
+.section-label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1.25rem;
+}
+
+.section-label h2 {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+	font-weight: 700;
+	color: var(--kamil-gray-900);
+	letter-spacing: -0.02em;
+}
+
+.section-label a {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--kamil-blue-700);
+	text-decoration: none;
+	transition: color 0.2s;
+}
+
+.section-label a:hover {
+	color: var(--kamil-blue-600);
+}
+
+.section {
+	padding-block: var(--section-gap);
+}
+
+.section--alt {
+	background: var(--kamil-off-white);
+}
+
+.section--dark {
+	background: var(--kamil-blue-900);
+	color: var(--kamil-white);
+}
+
+.section--dark .section-label h2 {
+	color: var(--kamil-white);
+}
+
+.section--dark .section-label a {
+	color: var(--kamil-blue-500);
+}

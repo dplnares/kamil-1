@@ -1,0 +1,393 @@
+---
+import { masonryItems, masonryFilters, masonryTypeLabels, masonryTypeColors } from '../data/masonry';
+---
+
+<section class="masonry section" id="explorar" aria-label="Explorar Arequipa">
+	<div class="container">
+		<header class="masonry__header">
+			<div class="masonry__header-text">
+				<h2 class="masonry__title">Explorar Arequipa</h2>
+				<p class="masonry__subtitle">
+					Atracciones, sabores, hospedajes y curiosidades — un mosaico visual de la Ciudad Blanca.
+				</p>
+			</div>
+
+			<div class="masonry__filters" role="group" aria-label="Filtrar contenido">
+				{masonryFilters.map((filter, i) => (
+					<button
+						class:list={['masonry__filter', { 'masonry__filter--active': i === 0 }]}
+						type="button"
+						data-filter={filter.id}
+					>
+						{filter.label}
+					</button>
+				))}
+			</div>
+		</header>
+
+		<div class="masonry__grid" id="masonry-grid" role="list">
+			{masonryItems.map((item) => (
+				<a
+					href={item.href}
+					class:list={['masonry__card', `masonry__card--${item.size}`, `masonry__card--${item.type}`]}
+					role="listitem"
+					data-type={item.type}
+					style={`--type-color: ${masonryTypeColors[item.type]}`}
+				>
+					<div class="masonry__media">
+						<img
+							class="masonry__img"
+							src={item.image}
+							alt={item.title}
+							loading="lazy"
+							draggable="false"
+						/>
+						<div class="masonry__blur" aria-hidden="true" />
+					</div>
+
+					<div class="masonry__content">
+						<span class="masonry__badge">{masonryTypeLabels[item.type]}</span>
+						<h3 class="masonry__card-title">{item.title}</h3>
+						<p class="masonry__summary">{item.summary}</p>
+						<div class="masonry__meta">
+							{item.rating && (
+								<span class="masonry__rating">
+									<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+									</svg>
+									{item.rating}
+								</span>
+							)}
+							{item.location && <span class="masonry__location">{item.location}</span>}
+							{item.meta && <span class="masonry__tag">{item.meta}</span>}
+						</div>
+					</div>
+				</a>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	function initMasonry() {
+		const grid = document.getElementById('masonry-grid');
+		const filters = document.querySelectorAll<HTMLButtonElement>('.masonry__filter');
+		const cards = grid?.querySelectorAll<HTMLElement>('.masonry__card');
+
+		if (!grid || !cards?.length) return;
+
+		filters.forEach((filter) => {
+			filter.addEventListener('click', () => {
+				const type = filter.dataset.filter;
+				filters.forEach((f) => f.classList.remove('masonry__filter--active'));
+				filter.classList.add('masonry__filter--active');
+
+				cards.forEach((card) => {
+					const match = type === 'all' || card.dataset.type === type;
+					card.classList.toggle('masonry__card--hidden', !match);
+					if (match) {
+						card.classList.add('masonry__card--reveal');
+						setTimeout(() => card.classList.remove('masonry__card--reveal'), 400);
+					}
+				});
+			});
+		});
+	}
+
+	initMasonry();
+	document.addEventListener('astro:page-load', initMasonry);
+</script>
+
+<style>
+	.masonry__header {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		margin-bottom: 2rem;
+	}
+
+	@media (min-width: 768px) {
+		.masonry__header {
+			flex-direction: row;
+			align-items: flex-end;
+			justify-content: space-between;
+		}
+	}
+
+	.masonry__title {
+		margin: 0 0 0.5rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		letter-spacing: -0.03em;
+	}
+
+	.masonry__subtitle {
+		margin: 0;
+		font-size: 1rem;
+		color: var(--kamil-gray-600);
+		max-width: 480px;
+		line-height: 1.6;
+	}
+
+	/* ── Filters ── */
+	.masonry__filters {
+		display: flex;
+		gap: 0.375rem;
+		flex-wrap: wrap;
+	}
+
+	.masonry__filter {
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--kamil-gray-600);
+		background: var(--kamil-gray-100);
+		border: 1px solid transparent;
+		transition: background 0.25s, color 0.25s, border-color 0.25s;
+	}
+
+	.masonry__filter:hover {
+		color: var(--kamil-gray-900);
+		background: var(--kamil-gray-200);
+	}
+
+	.masonry__filter--active {
+		background: var(--kamil-gray-900);
+		color: var(--kamil-white);
+		font-weight: 600;
+	}
+
+	/* ── Masonry grid ── */
+	.masonry__grid {
+		columns: 1;
+		column-gap: 1rem;
+	}
+
+	@media (min-width: 540px) {
+		.masonry__grid { columns: 2; }
+	}
+
+	@media (min-width: 900px) {
+		.masonry__grid { columns: 3; column-gap: 1.25rem; }
+	}
+
+	@media (min-width: 1200px) {
+		.masonry__grid { columns: 4; }
+	}
+
+	/* ── Card ── */
+	.masonry__card {
+		display: block;
+		position: relative;
+		break-inside: avoid;
+		margin-bottom: 1rem;
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		text-decoration: none;
+		color: var(--kamil-white);
+		background: var(--kamil-gray-900);
+		transform-origin: center;
+		transition:
+			opacity 0.4s ease,
+			transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1),
+			margin 0.4s ease;
+	}
+
+	@media (min-width: 900px) {
+		.masonry__card { margin-bottom: 1.25rem; }
+	}
+
+	.masonry__card--hidden {
+		display: none;
+	}
+
+	.masonry__card--reveal {
+		animation: masonry-reveal 0.45s cubic-bezier(0.34, 1.2, 0.64, 1);
+	}
+
+	@keyframes masonry-reveal {
+		from { opacity: 0; transform: scale(0.92) translateY(12px); }
+		to { opacity: 1; transform: scale(1) translateY(0); }
+	}
+
+	/* Size variants */
+	.masonry__card--tall .masonry__media { aspect-ratio: 3 / 4; }
+	.masonry__card--medium .masonry__media { aspect-ratio: 5 / 4; }
+	.masonry__card--short .masonry__media { aspect-ratio: 4 / 3; }
+
+	/* ── Media ── */
+	.masonry__media {
+		position: relative;
+		overflow: hidden;
+	}
+
+	.masonry__img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition:
+			transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+			filter 0.45s ease;
+	}
+
+	.masonry__blur {
+		position: absolute;
+		inset: 0;
+		background: inherit;
+		opacity: 0;
+		backdrop-filter: blur(0px);
+		transition: opacity 0.4s ease, backdrop-filter 0.4s ease;
+		pointer-events: none;
+	}
+
+	.masonry__card:hover {
+		transform: scale(1.03);
+		z-index: 2;
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+	}
+
+	.masonry__card:hover .masonry__img {
+		transform: scale(1.1);
+		filter: blur(6px) brightness(0.7);
+	}
+
+	.masonry__card:hover .masonry__blur {
+		opacity: 1;
+		backdrop-filter: blur(2px);
+	}
+
+	/* ── Content overlay ── */
+	.masonry__content {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding: 1.25rem;
+		background: linear-gradient(
+			to top,
+			rgba(0, 0, 0, 0.8) 0%,
+			rgba(0, 0, 0, 0.25) 45%,
+			transparent 100%
+		);
+		transition: background 0.4s ease;
+	}
+
+	.masonry__card:hover .masonry__content {
+		background: linear-gradient(
+			to top,
+			rgba(0, 0, 0, 0.92) 0%,
+			rgba(0, 0, 0, 0.6) 50%,
+			rgba(0, 0, 0, 0.3) 100%
+		);
+	}
+
+	.masonry__badge {
+		display: inline-block;
+		align-self: flex-start;
+		padding: 0.3rem 0.7rem;
+		background: var(--type-color);
+		border-radius: 999px;
+		font-size: 0.625rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.07em;
+		margin-bottom: 0.625rem;
+		opacity: 0.9;
+		transition: opacity 0.3s;
+	}
+
+	.masonry__card:hover .masonry__badge {
+		opacity: 1;
+	}
+
+	.masonry__card-title {
+		margin: 0 0 0.375rem;
+		font-family: var(--font-display);
+		font-size: clamp(1rem, 2vw, 1.2rem);
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: -0.02em;
+		text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+	}
+
+	.masonry__summary {
+		margin: 0;
+		font-size: 0.8125rem;
+		line-height: 1.55;
+		color: rgba(255, 255, 255, 0);
+		max-height: 0;
+		overflow: hidden;
+		transform: translateY(8px);
+		transition:
+			color 0.35s ease 0.05s,
+			max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+			transform 0.35s ease 0.05s,
+			margin 0.35s ease;
+	}
+
+	.masonry__card:hover .masonry__summary {
+		color: rgba(255, 255, 255, 0.85);
+		max-height: 120px;
+		transform: translateY(0);
+		margin-bottom: 0.625rem;
+	}
+
+	.masonry__meta {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		flex-wrap: wrap;
+		font-size: 0.75rem;
+		color: rgba(255, 255, 255, 0.65);
+		opacity: 0.8;
+		transition: opacity 0.3s;
+	}
+
+	.masonry__card:hover .masonry__meta {
+		opacity: 1;
+	}
+
+	.masonry__rating {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		font-weight: 700;
+		color: var(--kamil-white);
+	}
+
+	.masonry__rating svg {
+		color: #fbbf24;
+	}
+
+	.masonry__location,
+	.masonry__tag {
+		font-weight: 500;
+	}
+
+	/* Touch devices: always show summary truncated */
+	@media (hover: none) {
+		.masonry__card:hover {
+			transform: none;
+			box-shadow: none;
+		}
+
+		.masonry__card:hover .masonry__img {
+			transform: none;
+			filter: none;
+		}
+
+		.masonry__summary {
+			color: rgba(255, 255, 255, 0.75);
+			max-height: 3.1em;
+			transform: none;
+			margin-bottom: 0.5rem;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+		}
+	}
+</style>

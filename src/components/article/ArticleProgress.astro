@@ -1,0 +1,55 @@
+<div class="article-progress" id="article-progress" aria-hidden="true">
+	<div class="article-progress__bar" id="article-progress-bar" />
+</div>
+
+<script>
+	function initArticleProgress() {
+		const bar = document.getElementById('article-progress-bar');
+		const article = document.getElementById('article-content');
+		const progressWrap = document.getElementById('article-progress');
+
+		if (!bar || !article || !progressWrap) return;
+
+		function update() {
+			const rect = article.getBoundingClientRect();
+			const articleTop = rect.top + window.scrollY;
+			const articleHeight = article.offsetHeight;
+			const scrolled = window.scrollY - articleTop + window.innerHeight * 0.3;
+			const progress = Math.min(Math.max(scrolled / articleHeight, 0), 1);
+			bar!.style.width = `${progress * 100}%`;
+			progressWrap!.classList.toggle('article-progress--visible', window.scrollY > 100);
+		}
+
+		window.addEventListener('scroll', update, { passive: true });
+		update();
+	}
+
+	initArticleProgress();
+	document.addEventListener('astro:page-load', initArticleProgress);
+</script>
+
+<style>
+	.article-progress {
+		position: fixed;
+		top: var(--header-height);
+		left: 0;
+		right: 0;
+		height: 3px;
+		background: rgba(0, 0, 0, 0.06);
+		z-index: 99;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+
+	.article-progress--visible {
+		opacity: 1;
+	}
+
+	.article-progress__bar {
+		height: 100%;
+		width: 0;
+		background: linear-gradient(90deg, var(--kamil-blue-700), var(--kamil-blue-500));
+		transition: width 0.1s linear;
+		border-radius: 0 2px 2px 0;
+	}
+</style>

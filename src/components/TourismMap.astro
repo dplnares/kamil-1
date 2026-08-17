@@ -1,0 +1,684 @@
+---
+import { mapLocations, mapFilters, mapCenter, mapTypeLabels } from '../data/map';
+---
+
+<section class="tourism-map section section--alt" id="lugares" aria-label="Mapa turístico de Arequipa">
+	<div class="container">
+		<div class="tourism-map__header">
+			<div class="section-label">
+				<h2>Mapa de Arequipa</h2>
+				<a href="#">Ver mapa completo</a>
+			</div>
+			<p class="tourism-map__subtitle">
+				Explora destinos, restaurantes, hoteles y revistas destacadas. Haz clic en un punto para descubrir más.
+			</p>
+		</div>
+	</div>
+
+	<div class="tourism-map__wrap container">
+		<div class="tourism-map__canvas-area">
+			<div class="tourism-map__filters" role="group" aria-label="Filtrar ubicaciones">
+				{mapFilters.map((filter, i) => (
+					<button
+						class:list={['tourism-map__filter', { 'tourism-map__filter--active': i === 0 }]}
+						type="button"
+						data-filter={filter.id}
+					>
+						{filter.label}
+					</button>
+				))}
+			</div>
+
+			<div class="tourism-map__canvas" id="tourism-map-canvas" role="application" aria-label="Mapa interactivo de Arequipa" />
+
+			<div class="tourism-map__legend" aria-hidden="true">
+				<span class="tourism-map__legend-item tourism-map__legend-item--destination">Destinos</span>
+				<span class="tourism-map__legend-item tourism-map__legend-item--restaurant">Restaurantes</span>
+				<span class="tourism-map__legend-item tourism-map__legend-item--hotel">Hoteles</span>
+				<span class="tourism-map__legend-item tourism-map__legend-item--magazine">Revistas</span>
+			</div>
+		</div>
+
+		<aside class="tourism-map__panel" id="tourism-map-panel" aria-live="polite">
+			<div class="tourism-map__panel-empty" id="tourism-map-empty">
+				<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+					<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+				</svg>
+				<p>Selecciona un punto en el mapa para ver detalles</p>
+			</div>
+
+			<div class="tourism-map__panel-content" id="tourism-map-detail" hidden>
+				<button class="tourism-map__panel-close" type="button" id="tourism-map-close" aria-label="Cerrar detalle">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="M18 6 6 18M6 6l12 12" />
+					</svg>
+				</button>
+				<div class="tourism-map__panel-media">
+					<img id="tourism-map-img" src="" alt="" />
+					<span class="tourism-map__panel-badge" id="tourism-map-badge" />
+				</div>
+				<div class="tourism-map__panel-body">
+					<h3 class="tourism-map__panel-title" id="tourism-map-title" />
+					<p class="tourism-map__panel-desc" id="tourism-map-desc" />
+					<div class="tourism-map__panel-meta" id="tourism-map-meta" />
+					<a class="tourism-map__panel-cta" id="tourism-map-cta" href="#">
+						<span id="tourism-map-cta-text">Ver más</span>
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<path d="M5 12h14M12 5l7 7-7 7" />
+						</svg>
+					</a>
+				</div>
+			</div>
+		</aside>
+	</div>
+
+	<div class="container">
+		<div class="tourism-map__list" id="tourism-map-list" role="list">
+			{mapLocations.map((loc) => (
+				<button
+					class="tourism-map__list-item"
+					type="button"
+					role="listitem"
+					data-location={loc.id}
+					data-type={loc.type}
+				>
+					<img src={loc.image} alt="" loading="lazy" />
+					<div class="tourism-map__list-text">
+						<span class={`tourism-map__list-type tourism-map__list-type--${loc.type}`}>
+							{mapTypeLabels[loc.type]}
+						</span>
+						<span class="tourism-map__list-name">{loc.name}</span>
+					</div>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="m9 18 6-6-6-6" />
+					</svg>
+				</button>
+			))}
+		</div>
+	</div>
+</section>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+<script define:vars={{ mapLocations, mapCenter, mapTypeLabels, mapTypeColors: { destination: '#1565c0', restaurant: '#e53935', hotel: '#7b1fa2', magazine: '#f57c00' } }}>
+	import L from 'leaflet';
+
+	const TYPE_COLORS = mapTypeColors;
+	let map;
+	let markers = {};
+	let activeId = null;
+	let activeFilter = 'all';
+
+	function createIcon(type, isActive = false) {
+		const color = TYPE_COLORS[type] ?? '#475569';
+		const size = isActive ? 36 : 28;
+		const ring = isActive ? `box-shadow:0 0 0 4px ${color}40, 0 4px 12px rgba(0,0,0,0.25);` : 'box-shadow:0 2px 8px rgba(0,0,0,0.2);';
+
+		return L.divIcon({
+			className: 'kamil-marker',
+			html: `<div class="kamil-marker__pin" style="background:${color};width:${size}px;height:${size}px;${ring}"><div class="kamil-marker__dot"></div></div>`,
+			iconSize: [size, size],
+			iconAnchor: [size / 2, size / 2],
+		});
+	}
+
+	function showDetail(location) {
+		const empty = document.getElementById('tourism-map-empty');
+		const detail = document.getElementById('tourism-map-detail');
+		const panel = document.getElementById('tourism-map-panel');
+
+		if (!empty || !detail || !panel) return;
+
+		document.getElementById('tourism-map-img').src = location.image;
+		document.getElementById('tourism-map-img').alt = location.name;
+		document.getElementById('tourism-map-badge').textContent = mapTypeLabels[location.type];
+		document.getElementById('tourism-map-badge').style.background = TYPE_COLORS[location.type];
+		document.getElementById('tourism-map-title').textContent = location.name;
+		document.getElementById('tourism-map-desc').textContent = location.description;
+
+		const metaEl = document.getElementById('tourism-map-meta');
+		metaEl.innerHTML = '';
+		if (location.rating) {
+			metaEl.innerHTML += `<span class="tourism-map__rating"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>${location.rating}</span>`;
+		}
+		if (location.meta) {
+			metaEl.innerHTML += `<span>${location.meta}</span>`;
+		}
+
+		const cta = document.getElementById('tourism-map-cta');
+		cta.href = location.href;
+		document.getElementById('tourism-map-cta-text').textContent = location.linkLabel;
+
+		empty.hidden = true;
+		detail.hidden = false;
+		panel.classList.add('tourism-map__panel--active');
+
+		document.querySelectorAll('.tourism-map__list-item').forEach((item) => {
+			item.classList.toggle('tourism-map__list-item--active', item.dataset.location === location.id);
+		});
+	}
+
+	function selectLocation(id) {
+		const location = mapLocations.find((l) => l.id === id);
+		if (!location || !map) return;
+
+		if (activeId && markers[activeId]) {
+			const prev = mapLocations.find((l) => l.id === activeId);
+			markers[activeId].setIcon(createIcon(prev.type, false));
+		}
+
+		activeId = id;
+		markers[id].setIcon(createIcon(location.type, true));
+
+		map.flyTo([location.lat, location.lng], location.id === 'colca' || location.id === 'mag-colca' ? 9 : 15, {
+			duration: 1.2,
+			easeLinearity: 0.25,
+		});
+
+		showDetail(location);
+	}
+
+	function applyFilter(filter) {
+		activeFilter = filter;
+		mapLocations.forEach((loc) => {
+			const marker = markers[loc.id];
+			const listItem = document.querySelector(`[data-location="${loc.id}"]`);
+			const visible = filter === 'all' || loc.type === filter;
+			if (visible) {
+				marker.addTo(map);
+				listItem?.classList.remove('tourism-map__list-item--hidden');
+			} else {
+				map.removeLayer(marker);
+				listItem?.classList.add('tourism-map__list-item--hidden');
+				if (activeId === loc.id) {
+					activeId = null;
+					document.getElementById('tourism-map-empty').hidden = false;
+					document.getElementById('tourism-map-detail').hidden = true;
+					document.getElementById('tourism-map-panel').classList.remove('tourism-map__panel--active');
+				}
+			}
+		});
+	}
+
+	function initMap() {
+		const canvas = document.getElementById('tourism-map-canvas');
+		if (!canvas || map) return;
+
+		map = L.map(canvas, {
+			zoomControl: false,
+			scrollWheelZoom: true,
+		}).setView([mapCenter.lat, mapCenter.lng], mapCenter.zoom);
+
+		L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+		L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+			subdomains: 'abcd',
+			maxZoom: 19,
+		}).addTo(map);
+
+		mapLocations.forEach((loc) => {
+			const marker = L.marker([loc.lat, loc.lng], { icon: createIcon(loc.type) });
+			marker.on('click', () => selectLocation(loc.id));
+			markers[loc.id] = marker;
+			marker.addTo(map);
+		});
+
+		document.querySelectorAll('.tourism-map__filter').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				document.querySelectorAll('.tourism-map__filter').forEach((b) => b.classList.remove('tourism-map__filter--active'));
+				btn.classList.add('tourism-map__filter--active');
+				applyFilter(btn.dataset.filter);
+			});
+		});
+
+		document.querySelectorAll('.tourism-map__list-item').forEach((item) => {
+			item.addEventListener('click', () => selectLocation(item.dataset.location));
+		});
+
+		document.getElementById('tourism-map-close')?.addEventListener('click', () => {
+			if (activeId && markers[activeId]) {
+				const prev = mapLocations.find((l) => l.id === activeId);
+				markers[activeId].setIcon(createIcon(prev.type, false));
+			}
+			activeId = null;
+			document.getElementById('tourism-map-empty').hidden = false;
+			document.getElementById('tourism-map-detail').hidden = true;
+			document.getElementById('tourism-map-panel').classList.remove('tourism-map__panel--active');
+			document.querySelectorAll('.tourism-map__list-item').forEach((i) => i.classList.remove('tourism-map__list-item--active'));
+			map.flyTo([mapCenter.lat, mapCenter.lng], mapCenter.zoom, { duration: 1 });
+		});
+
+		setTimeout(() => map.invalidateSize(), 200);
+	}
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			if (entries[0].isIntersecting) {
+				initMap();
+				observer.disconnect();
+			}
+		},
+		{ threshold: 0.1 }
+	);
+
+	const section = document.getElementById('lugares');
+	if (section) observer.observe(section);
+	else initMap();
+
+	document.addEventListener('astro:page-load', () => {
+		map = null;
+		markers = {};
+		activeId = null;
+		initMap();
+	});
+</script>
+
+<style>
+	.tourism-map__header {
+		margin-bottom: 1.75rem;
+	}
+
+	.tourism-map__subtitle {
+		margin: -0.25rem 0 0;
+		font-size: 1rem;
+		color: var(--kamil-gray-600);
+		max-width: 520px;
+		line-height: 1.6;
+	}
+
+	.tourism-map__wrap {
+		display: grid;
+		gap: 1.25rem;
+		margin-bottom: 1.5rem;
+	}
+
+	@media (min-width: 900px) {
+		.tourism-map__wrap {
+			grid-template-columns: 1fr 340px;
+			align-items: stretch;
+		}
+	}
+
+	/* ── Map canvas ── */
+	.tourism-map__canvas-area {
+		position: relative;
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+		border: 1px solid var(--kamil-gray-200);
+		background: var(--kamil-gray-100);
+	}
+
+	.tourism-map__canvas {
+		height: clamp(380px, 55vh, 520px);
+		width: 100%;
+		z-index: 1;
+	}
+
+	:global(.kamil-marker) {
+		background: none !important;
+		border: none !important;
+	}
+
+	:global(.kamil-marker__pin) {
+		border-radius: 50% 50% 50% 0;
+		transform: rotate(-45deg);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+	}
+
+	:global(.kamil-marker__dot) {
+		width: 8px;
+		height: 8px;
+		background: white;
+		border-radius: 50%;
+		transform: rotate(45deg);
+	}
+
+	:global(.leaflet-control-zoom) {
+		border: none !important;
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+		border-radius: var(--radius-sm) !important;
+		overflow: hidden;
+	}
+
+	:global(.leaflet-control-zoom a) {
+		color: var(--kamil-gray-800) !important;
+		border-color: var(--kamil-gray-200) !important;
+	}
+
+	/* ── Filters ── */
+	.tourism-map__filters {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		z-index: 500;
+		display: flex;
+		gap: 0.375rem;
+		padding: 0.375rem;
+		background: rgba(255, 255, 255, 0.92);
+		backdrop-filter: blur(12px);
+		border-radius: 999px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		overflow-x: auto;
+		max-width: calc(100% - 2rem);
+		scrollbar-width: none;
+	}
+
+	.tourism-map__filters::-webkit-scrollbar {
+		display: none;
+	}
+
+	.tourism-map__filter {
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--kamil-gray-600);
+		white-space: nowrap;
+		transition: background 0.2s, color 0.2s;
+	}
+
+	.tourism-map__filter:hover {
+		color: var(--kamil-gray-900);
+	}
+
+	.tourism-map__filter--active {
+		background: var(--kamil-blue-700);
+		color: var(--kamil-white);
+		font-weight: 600;
+	}
+
+	/* ── Legend ── */
+	.tourism-map__legend {
+		position: absolute;
+		bottom: 1rem;
+		left: 1rem;
+		z-index: 500;
+		display: none;
+		gap: 0.75rem;
+		padding: 0.5rem 0.875rem;
+		background: rgba(255, 255, 255, 0.9);
+		backdrop-filter: blur(8px);
+		border-radius: var(--radius-sm);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+	}
+
+	@media (min-width: 640px) {
+		.tourism-map__legend {
+			display: flex;
+		}
+	}
+
+	.tourism-map__legend-item {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--kamil-gray-600);
+	}
+
+	.tourism-map__legend-item::before {
+		content: '';
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+	}
+
+	.tourism-map__legend-item--destination::before { background: #1565c0; }
+	.tourism-map__legend-item--restaurant::before { background: #e53935; }
+	.tourism-map__legend-item--hotel::before { background: #7b1fa2; }
+	.tourism-map__legend-item--magazine::before { background: #f57c00; }
+
+	/* ── Side panel ── */
+	.tourism-map__panel {
+		background: var(--kamil-white);
+		border: 1px solid var(--kamil-gray-200);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		min-height: 200px;
+		transition: box-shadow 0.3s;
+	}
+
+	.tourism-map__panel--active {
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+	}
+
+	.tourism-map__panel-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		padding: 3rem 2rem;
+		text-align: center;
+		color: var(--kamil-gray-400);
+		min-height: 300px;
+	}
+
+	.tourism-map__panel-empty svg {
+		opacity: 0.4;
+	}
+
+	.tourism-map__panel-empty p {
+		margin: 0;
+		font-size: 0.9375rem;
+		max-width: 220px;
+		line-height: 1.5;
+	}
+
+	.tourism-map__panel-content {
+		position: relative;
+		animation: panel-in 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+	}
+
+	.tourism-map__panel-content[hidden] {
+		display: none;
+	}
+
+	@keyframes panel-in {
+		from { opacity: 0; transform: translateY(12px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	.tourism-map__panel-close {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.9);
+		backdrop-filter: blur(8px);
+		color: var(--kamil-gray-700);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+		transition: background 0.2s;
+	}
+
+	.tourism-map__panel-close:hover {
+		background: var(--kamil-white);
+	}
+
+	.tourism-map__panel-media {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		background: var(--kamil-gray-100);
+	}
+
+	.tourism-map__panel-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.tourism-map__panel-badge {
+		position: absolute;
+		bottom: 0.75rem;
+		left: 0.75rem;
+		padding: 0.3rem 0.75rem;
+		border-radius: 999px;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--kamil-white);
+	}
+
+	.tourism-map__panel-body {
+		padding: 1.25rem 1.375rem 1.5rem;
+	}
+
+	.tourism-map__panel-title {
+		margin: 0 0 0.5rem;
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+		line-height: 1.25;
+		letter-spacing: -0.02em;
+	}
+
+	.tourism-map__panel-desc {
+		margin: 0 0 1rem;
+		font-size: 0.875rem;
+		color: var(--kamil-gray-600);
+		line-height: 1.6;
+	}
+
+	.tourism-map__panel-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 1.25rem;
+		font-size: 0.8125rem;
+		color: var(--kamil-gray-500);
+		flex-wrap: wrap;
+	}
+
+	:global(.tourism-map__rating) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-weight: 700;
+		color: var(--kamil-gray-900);
+	}
+
+	:global(.tourism-map__rating svg) {
+		color: #f59e0b;
+	}
+
+	.tourism-map__panel-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.75rem 1.5rem;
+		background: var(--kamil-blue-700);
+		color: var(--kamil-white);
+		border-radius: 999px;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background 0.2s, gap 0.2s, transform 0.2s;
+	}
+
+	.tourism-map__panel-cta:hover {
+		background: var(--kamil-blue-800);
+		gap: 0.75rem;
+		transform: translateY(-1px);
+	}
+
+	/* ── Location list ── */
+	.tourism-map__list {
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	@media (min-width: 640px) {
+		.tourism-map__list {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.tourism-map__list {
+			display: none;
+		}
+	}
+
+	.tourism-map__list-item {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+		padding: 0.75rem;
+		background: var(--kamil-white);
+		border: 1px solid var(--kamil-gray-200);
+		border-radius: var(--radius-md);
+		text-align: left;
+		transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+	}
+
+	.tourism-map__list-item:hover {
+		border-color: var(--kamil-blue-500);
+		transform: translateX(4px);
+	}
+
+	.tourism-map__list-item--active {
+		border-color: var(--kamil-blue-700);
+		box-shadow: 0 4px 16px rgba(21, 101, 192, 0.12);
+	}
+
+	.tourism-map__list-item--hidden {
+		display: none;
+	}
+
+	.tourism-map__list-item img {
+		width: 48px;
+		height: 48px;
+		border-radius: var(--radius-sm);
+		object-fit: cover;
+		flex-shrink: 0;
+	}
+
+	.tourism-map__list-text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.tourism-map__list-type {
+		font-size: 0.625rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.tourism-map__list-type--destination { color: #1565c0; }
+	.tourism-map__list-type--restaurant { color: #e53935; }
+	.tourism-map__list-type--hotel { color: #7b1fa2; }
+	.tourism-map__list-type--magazine { color: #f57c00; }
+
+	.tourism-map__list-name {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--kamil-gray-900);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.tourism-map__list-item svg {
+		flex-shrink: 0;
+		color: var(--kamil-gray-400);
+	}
+</style>

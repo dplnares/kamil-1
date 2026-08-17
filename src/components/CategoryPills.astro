@@ -1,0 +1,93 @@
+---
+import { categories } from '../data/home';
+
+const icons: Record<string, string> = {
+	compass: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-13h2v6l4 2.5-1 1.6-5-3.1V7z',
+	utensils: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7',
+	building: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M6 12h4M14 12h4M6 16h4M14 16h4M6 8h4M14 8h4M10 22v-4h4v4',
+	sparkles: 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z',
+	calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+};
+---
+
+<section class="categories section" aria-label="Categorías destacadas">
+	<div class="container">
+		<div class="categories__scroll">
+			{categories.map((cat, i) => (
+				<button
+					class:list={['categories__pill', { 'categories__pill--active': i === 0 }]}
+					type="button"
+					data-category={cat.id}
+				>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+						<path d={icons[cat.icon]} />
+					</svg>
+					{cat.label}
+				</button>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	document.querySelectorAll('.categories__pill').forEach((pill) => {
+		pill.addEventListener('click', () => {
+			document.querySelectorAll('.categories__pill').forEach((p) => p.classList.remove('categories__pill--active'));
+			pill.classList.add('categories__pill--active');
+		});
+	});
+</script>
+
+<style>
+	.categories {
+		padding-top: 0;
+		padding-bottom: 1rem;
+	}
+
+	.categories__scroll {
+		display: flex;
+		gap: 0.75rem;
+		overflow-x: auto;
+		padding-bottom: 0.5rem;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+
+	.categories__scroll::-webkit-scrollbar {
+		display: none;
+	}
+
+	.categories__pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.75rem 1.25rem;
+		background: var(--kamil-white);
+		border: 1.5px solid var(--kamil-gray-200);
+		border-radius: 999px;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--kamil-gray-600);
+		white-space: nowrap;
+		transition: all 0.25s;
+		flex-shrink: 0;
+	}
+
+	.categories__pill:hover {
+		border-color: var(--kamil-blue-500);
+		color: var(--kamil-blue-700);
+		background: var(--kamil-blue-50);
+	}
+
+	.categories__pill--active {
+		background: var(--kamil-blue-700);
+		border-color: var(--kamil-blue-700);
+		color: var(--kamil-white);
+	}
+
+	.categories__pill--active:hover {
+		background: var(--kamil-blue-800);
+		border-color: var(--kamil-blue-800);
+		color: var(--kamil-white);
+	}
+</style>
